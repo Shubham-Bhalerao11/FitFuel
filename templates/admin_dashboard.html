@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - FitFuel{% endblock %}
+
+{% block content %}
+<style>
+    .admin-container {
+        padding: 2rem 1.5rem;
+    }
+
+    .admin-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .admin-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 3rem;
+    }
+
+    .stat-card {
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+        color: var(--white);
+        padding: 2rem;
+        border-radius: 0.75rem;
+        text-align: center;
+    }
+
+    .stat-card h3 {
+        color: var(--white);
+        margin-bottom: 0.5rem;
+        font-size: 1rem;
+    }
+
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+    }
+
+    .admin-actions {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin-bottom: 2rem;
+    }
+
+    .admin-section {
+        margin-bottom: 3rem;
+    }
+
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+
+    .section-header h3 {
+        margin: 0;
+    }
+
+    .quick-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1rem;
+        margin-top: 1.5rem;
+    }
+
+    .quick-stat-item {
+        background-color: var(--light-bg);
+        padding: 1rem;
+        border-radius: 0.5rem;
+        text-align: center;
+    }
+
+    .quick-stat-label {
+        font-size: 0.85rem;
+        color: var(--light-text);
+    }
+
+    .quick-stat-value {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: var(--primary-color);
+    }
+</style>
+
+<div class="admin-container">
+    <div class="container">
+        <!-- Header -->
+        <div class="admin-header">
+            <div>
+                <h1>Admin Dashboard ⚙️</h1>
+                <p style="color: var(--light-text); margin-bottom: 0;">Manage users, plans, and messages</p>
+            </div>
+            <a href="{{ url_for('admin_logout') }}" class="btn btn-danger">Logout</a>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="admin-stats">
+            <div class="stat-card">
+                <h3>Total Users</h3>
+                <div class="stat-value">{{ stats.total_users }}</div>
+            </div>
+            <div class="stat-card" style="background: linear-gradient(135deg, #667eea, #764ba2);">
+                <h3>Diet Plans</h3>
+                <div class="stat-value">{{ stats.total_diet_plans }}</div>
+            </div>
+            <div class="stat-card" style="background: linear-gradient(135deg, #f093fb, #f5576c);">
+                <h3>Workout Plans</h3>
+                <div class="stat-value">{{ stats.total_workout_plans }}</div>
+            </div>
+            <div class="stat-card" style="background: linear-gradient(135deg, #4facfe, #00f2fe);">
+                <h3>Messages</h3>
+                <div class="stat-value">{{ stats.total_messages }}</div>
+                <p style="margin: 0.5rem 0 0 0; font-size: 0.85rem;">{{ stats.unread_messages }} unread</p>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="admin-actions">
+            <a href="{{ url_for('admin_users') }}" class="btn btn-primary">👥 Manage Users</a>
+            <a href="{{ url_for('admin_diet_plans') }}" class="btn btn-secondary">🍽️ Diet Plans</a>
+            <a href="{{ url_for('admin_workout_plans') }}" class="btn btn-secondary">💪 Workout Plans</a>
+            <a href="{{ url_for('admin_messages') }}" class="btn btn-secondary">📧 Messages</a>
+        </div>
+
+        <!-- Recent Users -->
+        <div class="admin-section">
+            <div class="section-header">
+                <h3>Recent Users</h3>
+                <a href="{{ url_for('admin_users') }}" style="color: var(--primary-color); text-decoration: none; font-weight: 500;">View All →</a>
+            </div>
+            <div class="card">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="border-bottom: 2px solid var(--light-border);">
+                            <th style="padding: 1rem; text-align: left; font-weight: 600;">Name</th>
+                            <th style="padding: 1rem; text-align: left; font-weight: 600;">Email</th>
+                            <th style="padding: 1rem; text-align: left; font-weight: 600;">Fitness Level</th>
+                            <th style="padding: 1rem; text-align: left; font-weight: 600;">Joined</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users[:5] %}
+                        <tr style="border-bottom: 1px solid var(--light-border);">
+                            <td style="padding: 1rem; text-decoration: none;">
+                                <a href="{{ url_for('admin_user_details', user_id=user.id) }}" style="color: var(--primary-color); font-weight: 500;">{{ user.name }}</a>
+                            </td>
+                            <td style="padding: 1rem;">{{ user.email }}</td>
+                            <td style="padding: 1rem;">
+                                <span class="badge badge-primary">{{ user.fitness_level | capitalize }}</span>
+                            </td>
+                            <td style="padding: 1rem; color: var(--light-text); font-size: 0.9rem;">{{ user.created_at.strftime('%b %d, %Y') }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Recent Messages -->
+        <div class="admin-section">
+            <div class="section-header">
+                <h3>Recent Messages</h3>
+                <a href="{{ url_for('admin_messages') }}" style="color: var(--primary-color); text-decoration: none; font-weight: 500;">View All →</a>
+            </div>
+            <div class="card">
+                {% if contacts %}
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="border-bottom: 2px solid var(--light-border);">
+                            <th style="padding: 1rem; text-align: left; font-weight: 600;">Name</th>
+                            <th style="padding: 1rem; text-align: left; font-weight: 600;">Subject</th>
+                            <th style="padding: 1rem; text-align: left; font-weight: 600;">Status</th>
+                            <th style="padding: 1rem; text-align: left; font-weight: 600;">Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for contact in contacts[:5] %}
+                        <tr style="border-bottom: 1px solid var(--light-border);">
+                            <td style="padding: 1rem;">{{ contact.name }}</td>
+                            <td style="padding: 1rem;">{{ contact.subject[:50] }}...</td>
+                            <td style="padding: 1rem;">
+                                {% if contact.status == 'new' %}
+                                    <span class="badge badge-danger">New</span>
+                                {% elif contact.status == 'read' %}
+                                    <span class="badge badge-success">Read</span>
+                                {% else %}
+                                    <span class="badge">{{ contact.status | capitalize }}</span>
+                                {% endif %}
+                            </td>
+                            <td style="padding: 1rem; color: var(--light-text); font-size: 0.9rem;">{{ contact.created_at.strftime('%b %d') }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p style="padding: 2rem; text-align: center; color: var(--light-text);">No messages yet</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

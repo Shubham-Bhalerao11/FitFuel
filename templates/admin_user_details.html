@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}User Details - FitFuel Admin{% endblock %}
+
+{% block content %}
+<div style="padding: 2rem 1.5rem;">
+    <div class="container">
+        <a href="{{ url_for('admin_users') }}" class="btn btn-secondary" style="margin-bottom: 2rem;">← Back to Users</a>
+
+        <div class="grid-2" style="margin-bottom: 2rem;">
+            <div class="card">
+                <div class="card-header">
+                    <h3>User Information</h3>
+                </div>
+                <div class="card-body">
+                    <p><strong>Name:</strong> {{ user.name }}</p>
+                    <p><strong>Email:</strong> {{ user.email }}</p>
+                    <p><strong>Age:</strong> {{ user.age or 'Not set' }}</p>
+                    <p><strong>Gender:</strong> {{ user.gender | capitalize or 'Not set' }}</p>
+                    <p><strong>Height:</strong> {{ user.height or 'Not set' }} cm</p>
+                    <p><strong>Weight:</strong> {{ user.weight or 'Not set' }} kg</p>
+                    <p><strong>BMI:</strong> {{ "%.1f"|format(user.get_bmi() or 0) }}</p>
+                    <p><strong>Fitness Level:</strong> <span class="badge badge-primary">{{ user.fitness_level | capitalize }}</span></p>
+                    <p><strong>Member Since:</strong> {{ user.created_at.strftime('%B %d, %Y') }}</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3>Health Information</h3>
+                </div>
+                <div class="card-body">
+                    <p><strong>Health Conditions:</strong></p>
+                    <p>{{ user.health_conditions or 'None reported' }}</p>
+                </div>
+            </div>
+        </div>
+
+        {% if diet_plans %}
+        <div class="card" style="margin-bottom: 2rem;">
+            <div class="card-header">
+                <h3>Diet Plans ({{ diet_plans | length }})</h3>
+            </div>
+            <div class="card-body">
+                {% for plan in diet_plans %}
+                    <div style="padding: 1rem 0; border-bottom: 1px solid var(--light-border);">
+                        <p style="margin: 0; font-weight: 500;">{{ plan.title }}</p>
+                        <p style="margin: 0.25rem 0 0 0; font-size: 0.9rem; color: var(--light-text);">
+                            {{ plan.dietary_preference | capitalize }} • {{ plan.daily_calories }} cal/day
+                        </p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if workout_plans %}
+        <div class="card">
+            <div class="card-header">
+                <h3>Workout Plans ({{ workout_plans | length }})</h3>
+            </div>
+            <div class="card-body">
+                {% for plan in workout_plans %}
+                    <div style="padding: 1rem 0; border-bottom: 1px solid var(--light-border);">
+                        <p style="margin: 0; font-weight: 500;">{{ plan.title }}</p>
+                        <p style="margin: 0.25rem 0 0 0; font-size: 0.9rem; color: var(--light-text);">
+                            {{ plan.location | capitalize }} • {{ plan.duration_weeks }} weeks
+                        </p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

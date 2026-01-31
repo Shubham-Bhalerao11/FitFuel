@@ -1,0 +1,318 @@
+<!-- Chatbot Widget -->
+<style>
+    .chatbot-widget {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        z-index: 1000;
+        font-family: inherit;
+    }
+
+    .chatbot-button {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+        color: white;
+        border: none;
+        cursor: pointer;
+        box-shadow: var(--shadow-xl);
+        font-size: 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: var(--transition);
+    }
+
+    .chatbot-button:hover {
+        transform: scale(1.1);
+        box-shadow: 0 10px 30px rgba(16, 185, 129, 0.4);
+    }
+
+    .chatbot-button.active {
+        display: none;
+    }
+
+    .chatbot-container {
+        position: fixed;
+        bottom: 100px;
+        right: 20px;
+        width: 350px;
+        height: 500px;
+        background: linear-gradient(135deg, var(--white) 0%, #f0fdf4 100%);
+        border-radius: 1rem;
+        box-shadow: var(--shadow-xl);
+        display: none;
+        flex-direction: column;
+        z-index: 1000;
+        border: 1px solid var(--light-border);
+        overflow: hidden;
+    }
+
+    .chatbot-container.active {
+        display: flex;
+    }
+
+    .chatbot-header {
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+        color: white;
+        padding: 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .chatbot-header h3 {
+        color: white;
+        margin: 0;
+        font-size: 1.2rem;
+    }
+
+    .chatbot-close {
+        background: none;
+        border: none;
+        color: white;
+        font-size: 1.5rem;
+        cursor: pointer;
+    }
+
+    .chatbot-messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .message {
+        display: flex;
+        gap: 0.75rem;
+        animation: slideIn 0.3s ease;
+    }
+
+    .message.user {
+        justify-content: flex-end;
+    }
+
+    .message-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        flex-shrink: 0;
+    }
+
+    .message.bot .message-avatar {
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+        color: white;
+    }
+
+    .message.user .message-avatar {
+        background-color: var(--light-border);
+    }
+
+    .message-content {
+        max-width: 70%;
+        padding: 0.75rem 1rem;
+        border-radius: 1rem;
+        line-height: 1.4;
+        font-size: 0.95rem;
+    }
+
+    .message.bot .message-content {
+        background-color: #f3f4f6;
+        color: var(--dark-text);
+        border-bottom-left-radius: 0.25rem;
+    }
+
+    .message.user .message-content {
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+        color: white;
+        border-bottom-right-radius: 0.25rem;
+    }
+
+    .chatbot-input-area {
+        padding: 1rem;
+        border-top: 1px solid var(--light-border);
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .chatbot-input {
+        flex: 1;
+        padding: 0.75rem 1rem;
+        border: 1px solid var(--light-border);
+        border-radius: 2rem;
+        font-size: 0.95rem;
+        font-family: inherit;
+        transition: var(--transition);
+    }
+
+    .chatbot-input:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+    }
+
+    .chatbot-send {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+        color: white;
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        transition: var(--transition);
+    }
+
+    .chatbot-send:hover {
+        transform: scale(1.05);
+    }
+
+    @media (max-width: 480px) {
+        .chatbot-container {
+            width: calc(100vw - 20px);
+            height: 400px;
+            bottom: 80px;
+        }
+
+        .message-content {
+            max-width: 85%;
+        }
+    }
+</style>
+
+<div class="chatbot-widget">
+    <button class="chatbot-button" id="chatbotToggle" title="Chat with FitFuel Assistant">
+        💬
+    </button>
+
+    <div class="chatbot-container" id="chatbotContainer">
+        <div class="chatbot-header">
+            <h3>FitFuel Assistant</h3>
+            <button class="chatbot-close" id="chatbotClose">×</button>
+        </div>
+        <div class="chatbot-messages" id="chatbotMessages">
+            <div class="message bot">
+                <div class="message-avatar">🤖</div>
+                <div class="message-content">
+                    Hi! I'm your FitFuel fitness assistant. 💪 I can help you with workout tips, diet advice, and track your progress. What would you like to know today?
+                </div>
+            </div>
+        </div>
+        <div class="chatbot-input-area">
+            <input 
+                type="text" 
+                class="chatbot-input" 
+                id="chatbotInput" 
+                placeholder="Ask me anything..." 
+                autocomplete="off"
+            >
+            <button class="chatbot-send" id="chatbotSend">→</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Chatbot functionality
+    const chatbotToggle = document.getElementById('chatbotToggle');
+    const chatbotClose = document.getElementById('chatbotClose');
+    const chatbotContainer = document.getElementById('chatbotContainer');
+    const chatbotMessages = document.getElementById('chatbotMessages');
+    const chatbotInput = document.getElementById('chatbotInput');
+    const chatbotSend = document.getElementById('chatbotSend');
+
+    const fitnessResponses = {
+        'hello': '👋 Hey there! Ready to crush your fitness goals? Ask me about workouts, nutrition, or your progress!',
+        'hi': '👋 Hey! Welcome to FitFuel. How can I assist you today?',
+        'workout': '💪 Great choice! I can help you with: 1) Create a custom workout plan 2) Form tips for exercises 3) Recovery advice. What interests you?',
+        'diet': '🥗 Nutrition is key! I can help with: 1) Meal planning 2) Calorie tracking 3) Dietary preferences. What would you like?',
+        'weight loss': '⚖️ Weight loss requires consistency! Key tips: 1) Calorie deficit 2) Regular exercise 3) Stay hydrated. Visit your Analytics to track progress!',
+        'muscle': '💪 Building muscle? Here\'s what works: 1) Progressive overload 2) Protein intake (1.6-2.2g per kg) 3) Rest days. Check your workout plans!',
+        'calories': '🔥 Daily calorie needs depend on your goals! Check your profile for personalized recommendations. Your diet plan shows exact calorie counts!',
+        'motivation': '🔥 Keep pushing! Remember: 1) Progress over perfection 2) Celebrate small wins 3) Find your WHY. Check your analytics for motivation!',
+        'progress': '📊 Track your progress in Analytics! You can see: 1) Weekly activity charts 2) Completion rates 3) Monthly trends. Go check it out!',
+        'help': '🆘 I can help with: Workouts, Diet, Weight loss, Muscle building, Calories, Motivation, and more. What\'s on your mind?',
+        'default': '🤔 That\'s a great question! Check your personalized workout and diet plans, or visit Analytics to see your progress. You\'ve got this! 💚'
+    };
+
+    function addMessage(text, isUser) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `message ${isUser ? 'user' : 'bot'}`;
+        
+        const avatar = document.createElement('div');
+        avatar.className = 'message-avatar';
+        avatar.textContent = isUser ? '👤' : '🤖';
+
+        const content = document.createElement('div');
+        content.className = 'message-content';
+        content.textContent = text;
+
+        if (!isUser) {
+            messageDiv.appendChild(avatar);
+            messageDiv.appendChild(content);
+        } else {
+            messageDiv.appendChild(content);
+            messageDiv.appendChild(avatar);
+        }
+
+        chatbotMessages.appendChild(messageDiv);
+        chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+    }
+
+    function getBotResponse(userMessage) {
+        const lowerMessage = userMessage.toLowerCase();
+        
+        for (const [key, response] of Object.entries(fitnessResponses)) {
+            if (lowerMessage.includes(key)) {
+                return response;
+            }
+        }
+        
+        return fitnessResponses['default'];
+    }
+
+    function sendMessage() {
+        const message = chatbotInput.value.trim();
+        if (!message) return;
+
+        addMessage(message, true);
+        chatbotInput.value = '';
+
+        setTimeout(() => {
+            const response = getBotResponse(message);
+            addMessage(response, false);
+        }, 500);
+    }
+
+    chatbotToggle.addEventListener('click', () => {
+        chatbotContainer.classList.add('active');
+    });
+
+    chatbotClose.addEventListener('click', () => {
+        chatbotContainer.classList.remove('active');
+    });
+
+    chatbotSend.addEventListener('click', sendMessage);
+
+    chatbotInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            sendMessage();
+        }
+    });
+
+    // Click outside to close
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('.chatbot-widget')) {
+            chatbotContainer.classList.remove('active');
+        }
+    });
+</script>

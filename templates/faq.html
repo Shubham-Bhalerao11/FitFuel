@@ -1,0 +1,298 @@
+{% extends "base.html" %}
+
+{% block title %}FAQ - FitFuel{% endblock %}
+
+{% block content %}
+<style>
+    .faq-container {
+        padding: 4rem 1.5rem;
+    }
+
+    .faq-header {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .faq-header h1 {
+        margin-bottom: 0.5rem;
+    }
+
+    .faq-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 3rem;
+    }
+
+    .faq-item {
+        background-color: var(--white);
+        border-radius: 0.75rem;
+        box-shadow: var(--shadow-sm);
+        overflow: hidden;
+    }
+
+    .faq-question {
+        padding: 1.5rem;
+        cursor: pointer;
+        background-color: var(--white);
+        border: none;
+        font-size: 1rem;
+        font-weight: 600;
+        text-align: left;
+        color: var(--dark-text);
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: var(--transition);
+    }
+
+    .faq-question:hover {
+        background-color: var(--light-bg);
+    }
+
+    .faq-question.active {
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+        color: var(--white);
+    }
+
+    .faq-toggle {
+        font-size: 1.5rem;
+        transition: var(--transition);
+    }
+
+    .faq-question.active .faq-toggle {
+        transform: rotate(180deg);
+    }
+
+    .faq-answer {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.3s ease;
+        background-color: var(--light-bg);
+    }
+
+    .faq-answer.show {
+        max-height: 500px;
+    }
+
+    .faq-answer-content {
+        padding: 1.5rem;
+        color: var(--light-text);
+        line-height: 1.8;
+    }
+
+    .faq-category {
+        margin-bottom: 3rem;
+    }
+
+    .faq-category h2 {
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid var(--primary-color);
+    }
+</style>
+
+<div class="faq-container">
+    <div class="container">
+        <div class="faq-header">
+            <h1>Frequently Asked Questions</h1>
+            <p style="color: var(--light-text);">Find answers to common questions about FitFuel</p>
+        </div>
+
+        <!-- Getting Started -->
+        <div class="faq-category">
+            <h2>🚀 Getting Started</h2>
+            <div class="faq-grid">
+                <div class="faq-item">
+                    <button class="faq-question" onclick="toggleFaq(this)">
+                        <span>How do I sign up?</span>
+                        <span class="faq-toggle">▼</span>
+                    </button>
+                    <div class="faq-answer">
+                        <div class="faq-answer-content">
+                            Click on the "Sign Up" button on the landing page. Fill in your name, email, and password. Then complete your profile with your fitness information, and you're ready to go!
+                        </div>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-question" onclick="toggleFaq(this)">
+                        <span>Is FitFuel free?</span>
+                        <span class="faq-toggle">▼</span>
+                    </button>
+                    <div class="faq-answer">
+                        <div class="faq-answer-content">
+                            Yes! FitFuel is completely free. We provide personalized diet and workout plans at no cost. Create unlimited plans and track your progress without any hidden fees.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-question" onclick="toggleFaq(this)">
+                        <span>Do I need any special equipment?</span>
+                        <span class="faq-toggle">▼</span>
+                    </button>
+                    <div class="faq-answer">
+                        <div class="faq-answer-content">
+                            No! We offer both home workouts (no equipment) and gym-based workouts. You can choose which option suits you best when generating your workout plan.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Plans & Programs -->
+        <div class="faq-category">
+            <h2>📋 Plans & Programs</h2>
+            <div class="faq-grid">
+                <div class="faq-item">
+                    <button class="faq-question" onclick="toggleFaq(this)">
+                        <span>How are the plans customized?</span>
+                        <span class="faq-toggle">▼</span>
+                    </button>
+                    <div class="faq-answer">
+                        <div class="faq-answer-content">
+                            FitFuel personalizes your plans based on your fitness level, age, weight, height, and health conditions. We also consider your dietary preferences for meal plans and your training location for workout plans.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-question" onclick="toggleFaq(this)">
+                        <span>Can I change my plan?</span>
+                        <span class="faq-toggle">▼</span>
+                    </button>
+                    <div class="faq-answer">
+                        <div class="faq-answer-content">
+                            Absolutely! You can generate new plans anytime from your Dashboard. Your previous plans are saved in your history for reference.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-question" onclick="toggleFaq(this)">
+                        <span>What dietary preferences are supported?</span>
+                        <span class="faq-toggle">▼</span>
+                    </button>
+                    <div class="faq-answer">
+                        <div class="faq-answer-content">
+                            We support multiple dietary preferences including Balanced (protein, carbs, fats), Vegetarian, Vegan, and Keto diets. Choose based on your lifestyle and health goals.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tracking & Progress -->
+        <div class="faq-category">
+            <h2>📊 Tracking & Progress</h2>
+            <div class="faq-grid">
+                <div class="faq-item">
+                    <button class="faq-question" onclick="toggleFaq(this)">
+                        <span>How do I track my progress?</span>
+                        <span class="faq-toggle">▼</span>
+                    </button>
+                    <div class="faq-answer">
+                        <div class="faq-answer-content">
+                            Go to the Progress Tracking page where you can mark each day of your diet and workout plans as complete. The app will show you your completion percentage.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-question" onclick="toggleFaq(this)">
+                        <span>Can I view exercise videos?</span>
+                        <span class="faq-toggle">▼</span>
+                    </button>
+                    <div class="faq-answer">
+                        <div class="faq-answer-content">
+                            Yes! Each exercise in your workout plan includes an embedded YouTube tutorial video so you can learn proper form and technique.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-question" onclick="toggleFaq(this)">
+                        <span>How often should I update my profile?</span>
+                        <span class="faq-toggle">▼</span>
+                    </button>
+                    <div class="faq-answer">
+                        <div class="faq-answer-content">
+                            We recommend updating your weight and fitness level every month to keep your plans accurate and challenging. You can update anytime from your Profile page.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Account & Security -->
+        <div class="faq-category">
+            <h2>🔐 Account & Security</h2>
+            <div class="faq-grid">
+                <div class="faq-item">
+                    <button class="faq-question" onclick="toggleFaq(this)">
+                        <span>How secure is my data?</span>
+                        <span class="faq-toggle">▼</span>
+                    </button>
+                    <div class="faq-answer">
+                        <div class="faq-answer-content">
+                            Your data is highly secure. Passwords are encrypted using industry-standard hashing algorithms, and your personal information is never shared with third parties.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-question" onclick="toggleFaq(this)">
+                        <span>How do I reset my password?</span>
+                        <span class="faq-toggle">▼</span>
+                    </button>
+                    <div class="faq-answer">
+                        <div class="faq-answer-content">
+                            Click "Forgot Password" on the login page and enter your email. You'll receive instructions to reset your password securely.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-question" onclick="toggleFaq(this)">
+                        <span>Can I delete my account?</span>
+                        <span class="faq-toggle">▼</span>
+                    </button>
+                    <div class="faq-answer">
+                        <div class="faq-answer-content">
+                            Yes. Contact our support team at support@fitfuel.com to delete your account and all associated data.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Support -->
+        <div style="text-align: center; margin-top: 4rem; padding: 2rem; background-color: var(--light-bg); border-radius: 0.75rem;">
+            <h3>Didn't find your answer?</h3>
+            <p style="color: var(--light-text); margin-bottom: 1.5rem;">Contact our support team and we'll be happy to help!</p>
+            <a href="{{ url_for('contact') }}" class="btn btn-primary">Contact Support</a>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleFaq(button) {
+    const answer = button.nextElementSibling;
+    const isActive = button.classList.contains('active');
+    
+    // Close all other FAQs
+    document.querySelectorAll('.faq-question').forEach(btn => {
+        if (btn !== button) {
+            btn.classList.remove('active');
+            btn.nextElementSibling.classList.remove('show');
+        }
+    });
+    
+    // Toggle current FAQ
+    button.classList.toggle('active');
+    answer.classList.toggle('show');
+}
+</script>
+{% endblock %}

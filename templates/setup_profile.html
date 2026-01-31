@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Setup Profile - FitFuel{% endblock %}
+
+{% block content %}
+<style>
+    .setup-container {
+        max-width: 600px;
+        margin: 2rem auto;
+        padding: 2rem;
+    }
+
+    .setup-card {
+        background-color: var(--white);
+        border-radius: 0.75rem;
+        padding: 2rem;
+        box-shadow: var(--shadow-md);
+    }
+
+    .progress-bar {
+        height: 4px;
+        background-color: var(--light-border);
+        border-radius: 2px;
+        margin-bottom: 2rem;
+        overflow: hidden;
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+        width: 33%;
+        animation: slideIn 0.5s ease-out;
+    }
+</style>
+
+<div class="setup-container">
+    <div class="setup-card">
+        <h2>Complete Your Profile</h2>
+        <p style="color: var(--light-text); margin-bottom: 2rem;">Tell us about yourself so we can create the perfect plan for you.</p>
+        
+        <div class="progress-bar">
+            <div class="progress-fill"></div>
+        </div>
+
+        <form id="profileForm">
+            <div class="form-group">
+                <label for="age">Age</label>
+                <input type="number" id="age" name="age" min="13" max="120" placeholder="e.g., 28">
+            </div>
+
+            <div class="form-group">
+                <label for="gender">Gender</label>
+                <select id="gender" name="gender">
+                    <option value="">Select gender</option>
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="height">Height (cm)</label>
+                    <input type="number" id="height" name="height" min="100" max="250" placeholder="e.g., 175">
+                </div>
+                <div class="form-group">
+                    <label for="weight">Weight (kg)</label>
+                    <input type="number" id="weight" name="weight" step="0.1" min="30" max="300" placeholder="e.g., 75">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="fitness_level">Fitness Level</label>
+                <select id="fitness_level" name="fitness_level" required>
+                    <option value="beginner">Beginner</option>
+                    <option value="intermediate">Intermediate</option>
+                    <option value="advanced">Advanced</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="health_conditions">Health Conditions (Optional)</label>
+                <textarea id="health_conditions" name="health_conditions" placeholder="Any injuries, allergies, or medical conditions we should know about?"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block btn-large">Continue to Dashboard</button>
+        </form>
+    </div>
+</div>
+
+<script>
+document.getElementById('profileForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const formData = {
+        age: document.getElementById('age').value,
+        gender: document.getElementById('gender').value,
+        height: document.getElementById('height').value,
+        weight: document.getElementById('weight').value,
+        fitness_level: document.getElementById('fitness_level').value,
+        health_conditions: document.getElementById('health_conditions').value
+    };
+    
+    try {
+        const response = await fetch('{{ url_for("setup_profile") }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(formData)
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            window.location.href = data.redirect;
+        } else {
+            alert(data.message);
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('An error occurred. Please try again.');
+    }
+});
+</script>
+{% endblock %}

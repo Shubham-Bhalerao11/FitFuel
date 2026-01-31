@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Users - FitFuel Admin{% endblock %}
+
+{% block content %}
+<div style="padding: 2rem 1.5rem;">
+    <div class="container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h2>👥 Manage Users</h2>
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+        </div>
+
+        <div class="card">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="background-color: var(--light-bg);">
+                        <th style="padding: 1rem; text-align: left; font-weight: 600;">Name</th>
+                        <th style="padding: 1rem; text-align: left; font-weight: 600;">Email</th>
+                        <th style="padding: 1rem; text-align: left; font-weight: 600;">Level</th>
+                        <th style="padding: 1rem; text-align: left; font-weight: 600;">Joined</th>
+                        <th style="padding: 1rem; text-align: left; font-weight: 600;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr style="border-bottom: 1px solid var(--light-border);">
+                        <td style="padding: 1rem;">{{ user.name }}</td>
+                        <td style="padding: 1rem;">{{ user.email }}</td>
+                        <td style="padding: 1rem;">
+                            <span class="badge badge-primary">{{ user.fitness_level | capitalize }}</span>
+                        </td>
+                        <td style="padding: 1rem; font-size: 0.9rem; color: var(--light-text);">{{ user.created_at.strftime('%b %d, %Y') }}</td>
+                        <td style="padding: 1rem;">
+                            <a href="{{ url_for('admin_user_details', user_id=user.id) }}" class="btn btn-primary btn-small">View</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

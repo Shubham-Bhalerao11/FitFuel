@@ -1,0 +1,12 @@
+# Ignore the local database (it will be auto-created for new users)
+*.db
+fitfuel.db
+
+# Ignore Python cache files
+__pycache__/
+*.pyc
+
+# Ignore virtual environment (if you have one)
+venv/
+env/
+.env

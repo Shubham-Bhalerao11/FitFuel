@@ -1,0 +1,338 @@
+{% extends "base.html" %}
+
+{% block title %}Diet Plan - FitFuel{% endblock %}
+
+{% block content %}
+<style>
+    .plan-container {
+        padding: 2rem 1.5rem;
+    }
+
+    .plan-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .plan-actions {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .meal-card {
+        background: linear-gradient(135deg, var(--white) 0%, #f0fdf4 100%);
+        border-left: 4px solid var(--primary-color);
+        padding: 1.5rem;
+        border-radius: 0.75rem;
+        margin-bottom: 1rem;
+        box-shadow: var(--shadow-sm);
+        transition: var(--transition);
+        border: 1px solid var(--light-border);
+    }
+
+    .meal-card:hover {
+        box-shadow: var(--shadow-lg);
+        transform: translateY(-4px);
+    }
+
+    .meal-card.breakfast {
+        border-left-color: #f59e0b;
+    }
+
+    .meal-card.lunch {
+        border-left-color: #10b981;
+    }
+
+    .meal-card.snacks {
+        border-left-color: #3b82f6;
+    }
+
+    .meal-card.dinner {
+        border-left-color: #8b5cf6;
+    }
+
+    .meal-type {
+        font-weight: 600;
+        color: var(--dark-text);
+        margin-bottom: 0.5rem;
+    }
+
+    .meal-name {
+        font-size: 1.1rem;
+        color: var(--primary-color);
+        margin-bottom: 0.5rem;
+    }
+
+    .meal-calories {
+        font-size: 0.9rem;
+        color: #6b7280;
+    }
+
+    .day-section {
+        margin-bottom: 3rem;
+    }
+
+    .day-header {
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+        color: var(--white);
+        padding: 1rem;
+        border-radius: 0.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .day-header h3 {
+        color: var(--white);
+        margin-bottom: 0;
+    }
+
+    .plan-tabs {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 2rem;
+        border-bottom: 2px solid var(--light-border);
+        flex-wrap: wrap;
+    }
+
+    .plan-tab {
+        padding: 1rem;
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-weight: 500;
+        color: var(--light-text);
+        border-bottom: 3px solid transparent;
+        transition: var(--transition);
+    }
+
+    .plan-tab.active {
+        color: var(--primary-color);
+        border-bottom-color: var(--primary-color);
+    }
+
+    .plan-section {
+        display: none;
+    }
+
+    .plan-section.active {
+        display: block;
+        animation: slideIn 0.3s ease-out;
+    }
+
+    .no-plan {
+        text-align: center;
+        padding: 3rem 1.5rem;
+    }
+
+    .no-plan-icon {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+    }
+
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .modal.active {
+        display: flex;
+    }
+
+    .modal-content {
+        background-color: var(--white);
+        border-radius: 0.75rem;
+        padding: 2rem;
+        max-width: 500px;
+        width: 90%;
+        box-shadow: var(--shadow-xl);
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+
+    .modal-close {
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        cursor: pointer;
+    }
+</style>
+
+<div class="plan-container">
+    <div class="container">
+        <div class="plan-header">
+            <div>
+                <h2>Your Diet Plan 🍽️</h2>
+                <p style="color: var(--light-text); margin-bottom: 0;">Personalized nutrition for your fitness goals</p>
+            </div>
+            <div class="plan-actions">
+                <button class="btn btn-primary" onclick="openGenerateModal()">Generate New Plan</button>
+                {% if active_plan %}
+                <a href="{{ url_for('progress') }}" class="btn btn-secondary">Track Progress</a>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if active_plan %}
+            <div class="plan-tabs">
+                {% for day in active_plan.plan_data %}
+                    <button class="plan-tab {% if loop.first %}active{% endif %}" onclick="switchDay('{{ day }}')">{{ day }}</button>
+                {% endfor %}
+            </div>
+
+            {% for day, meals in active_plan.plan_data.items() %}
+                <div class="plan-section {% if loop.first %}active{% endif %}" id="day-{{ day }}">
+                    <div class="day-header">
+                        <h3>{{ day }}</h3>
+                        <p style="margin: 0; font-size: 0.9rem; opacity: 0.9;">Your meal plan for today</p>
+                    </div>
+
+                    {% for meal_type, meal_data in meals.items() %}
+                        <div class="meal-card {{ meal_type }}">
+                            <div class="meal-type">{{ meal_type|capitalize }}</div>
+                            <div class="meal-name">{{ meal_data.meal }}</div>
+                            <div class="meal-calories">{{ meal_data.calories }} calories</div>
+                        </div>
+                    {% endfor %}
+
+                    <div style="background-color: var(--light-bg); padding: 1rem; border-radius: 0.5rem; margin-top: 1rem;">
+                        <p style="margin: 0; color: var(--light-text); font-size: 0.9rem;">
+                            Daily Target: {{ active_plan.daily_calories }} calories
+                        </p>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="card">
+                <div class="no-plan">
+                    <div class="no-plan-icon">🍽️</div>
+                    <h3>No Diet Plan Yet</h3>
+                    <p style="color: var(--light-text); margin-bottom: 2rem;">Create your first personalized diet plan based on your fitness goals and preferences.</p>
+                    <button class="btn btn-primary btn-large" onclick="openGenerateModal()">Generate Diet Plan</button>
+                </div>
+            </div>
+        {% endif %}
+
+        {% if all_plans %}
+            <div style="margin-top: 3rem;">
+                <h3>Previous Plans</h3>
+                <div class="grid-2">
+                    {% for plan in all_plans %}
+                        {% if not active_plan or plan.id != active_plan.id %}
+                            <div class="card">
+                                <div class="card-header">
+                                    <h4>{{ plan.title }}</h4>
+                                </div>
+                                <div class="card-body">
+                                    <p style="color: var(--light-text); font-size: 0.9rem;">{{ plan.description }}</p>
+                                    <p style="margin: 1rem 0 0 0; font-size: 0.85rem; color: #6b7280;">
+                                        Created: {{ plan.created_at.strftime('%b %d, %Y') }}
+                                    </p>
+                                </div>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Generate Plan Modal -->
+<div class="modal" id="generateModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Generate Diet Plan</h3>
+            <button class="modal-close" onclick="closeGenerateModal()">&times;</button>
+        </div>
+        <form id="generateForm">
+            <div class="form-group">
+                <label for="dietary_preference">Dietary Preference</label>
+                <select id="dietary_preference" name="dietary_preference" required>
+                    <option value="balanced">Balanced (Protein, Carbs, Fats)</option>
+                    <option value="vegetarian">Vegetarian</option>
+                    <option value="vegan">Vegan</option>
+                    <option value="keto">Keto (Low-Carb)</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Generate Plan</button>
+        </form>
+    </div>
+</div>
+
+<script>
+function switchDay(day) {
+    // Hide all sections
+    document.querySelectorAll('.plan-section').forEach(section => {
+        section.classList.remove('active');
+    });
+    document.querySelectorAll('.plan-tab').forEach(tab => {
+        tab.classList.remove('active');
+    });
+
+    // Show selected section
+    document.getElementById('day-' + day).classList.add('active');
+    event.target.classList.add('active');
+}
+
+function openGenerateModal() {
+    document.getElementById('generateModal').classList.add('active');
+}
+
+function closeGenerateModal() {
+    document.getElementById('generateModal').classList.remove('active');
+}
+
+document.getElementById('generateForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const formData = {
+        dietary_preference: document.getElementById('dietary_preference').value
+    };
+    
+    try {
+        const response = await fetch('{{ url_for("api_generate_diet_plan") }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(formData)
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            closeGenerateModal();
+            location.reload();
+        } else {
+            alert('Error generating plan');
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('An error occurred.');
+    }
+});
+
+// Close modal when clicking outside
+document.getElementById('generateModal').addEventListener('click', function(e) {
+    if (e.target === this) {
+        closeGenerateModal();
+    }
+});
+</script>
+{% endblock %}
