@@ -375,34 +375,15 @@
         </div>
     </div>
         <script>
-            // Frontend welcome when demo user is stored locally
+            // Store user info for frontend personalization and analytics
             try {
-                const stored = localStorage.getItem('fitfuel_user');
-                if (stored) {
-                    const user = JSON.parse(stored);
-                    const name = (user && user.email) ? user.email.split('@')[0] : null;
-                    if (name) {
-                        const header = document.querySelector('.welcome-section h2');
-                        if (header) header.textContent = `Welcome back, ${name}! 👋`;
-                        // show congratulations popup once on load
-                        setTimeout(() => {
-                            const msg = document.createElement('div');
-                            // no bootstrap alert class so we control colors directly
-                            msg.textContent = 'Congratulations! Your personalized FitFuel plan is ready.';
-                            msg.style.color = 'black';
-                            msg.style.backgroundColor = '#d1fae5'; /* light green background */
-                            msg.style.border = '1px solid #10b981';
-                            msg.style.position = 'fixed';
-                            msg.style.left = '50%';
-                            msg.style.transform = 'translateX(-50%)';
-                            msg.style.top = '20px';
-                            msg.style.zIndex = 9999;
-                            msg.style.padding = '1rem 1.5rem';
-                            msg.style.borderRadius = '8px';
-                            document.body.appendChild(msg);
-                            setTimeout(() => msg.remove(), 4500);
-                        }, 800);
-                    }
+                const userName = '{{ user.name }}';
+                const userEmail = '{{ user.email }}';
+                if (userName && userEmail) {
+                    localStorage.setItem('fitfuel_user', JSON.stringify({
+                        name: userName,
+                        email: userEmail
+                    }));
                 }
             } catch (e) {}
         </script>
