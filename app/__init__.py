@@ -2,6 +2,9 @@ from flask import Flask, render_template, request, jsonify, session, redirect, u
 from functools import wraps
 from datetime import datetime, timedelta
 import os
+import requests
+import json
+from sqlalchemy import text
 from app.models import db, User, DietPlan, WorkoutPlan, PlanProgress, Contact, Admin
 from app.utils import generate_diet_plan, generate_workout_plan
 
@@ -23,6 +26,29 @@ def create_app():
     
     with app.app_context():
         db.create_all()
+        # add new habit-tracking columns if not present
+        def ensure_habit_columns():
+            try:
+                engine = db.engine
+                with engine.connect() as conn:
+                    result = conn.execute(text("PRAGMA table_info(users)"))
+                    cols = [row[1] for row in result.fetchall()]
+                    additions = [
+                        ("habit_goal", "VARCHAR(50)"),
+                        ("last_habit_date", "DATE"),
+                        ("current_streak", "INTEGER DEFAULT 0"),
+                        ("habit_badges", "TEXT")
+                    ]
+                    for name, ddl in additions:
+                        if name not in cols:
+                            try:
+                                conn.execute(text(f"ALTER TABLE users ADD COLUMN {name} {ddl}"))
+                                conn.commit()
+                            except Exception:
+                                pass
+            except Exception:
+                pass
+        ensure_habit_columns()
         init_sample_data()
     
     # ==================== DECORATORS ====================
@@ -65,23 +91,66 @@ def create_app():
             
             if User.query.filter_by(email=data.get('email')).first():
                 return jsonify({'success': False, 'message': 'Email already exists'}), 400
-            
+            # Create user with optional profile fields
             user = User(
                 name=data.get('name'),
                 email=data.get('email')
             )
+            # Optional profile values
+            if data.get('height'):
+                try:
+                    user.height = float(data.get('height'))
+                except Exception:
+                    user.height = None
+            if data.get('weight'):
+                try:
+                    user.weight = float(data.get('weight'))
+                except Exception:
+                    user.weight = None
+            if data.get('gender'):
+                user.gender = data.get('gender')
+            if data.get('fitness_level'):
+                user.fitness_level = data.get('fitness_level')
+            # health_conditions may be sent as list or comma string
+            hc = data.get('health_conditions')
+            if isinstance(hc, (list, tuple)):
+                user.health_conditions = ','.join(hc)
+            elif isinstance(hc, str):
+                user.health_conditions = hc
+
             user.set_password(data.get('password'))
-            
+
             db.session.add(user)
             db.session.commit()
-            
+
+            # Auto-generate an initial diet plan for the user using the local generator
+            try:
+                # Deactivate any existing plans (shouldn't be any for a new user)
+                DietPlan.query.filter_by(user_id=user.id, is_active=True).update({'is_active': False})
+                plan_data = generate_diet_plan(user, data.get('dietary_preference', 'balanced'))
+                diet_plan = DietPlan(
+                    user_id=user.id,
+                    title=f"Weekly Diet Plan - {user.fitness_level.capitalize()}",
+                    description=f"Personalized {data.get('dietary_preference', 'balanced')} meal plan",
+                    fitness_level=user.fitness_level,
+                    dietary_preference=data.get('dietary_preference', 'balanced'),
+                    daily_calories=plan_data.get('daily_calories', 0),
+                    plan_data=plan_data.get('days', {}),
+                    is_active=True
+                )
+                db.session.add(diet_plan)
+                db.session.commit()
+            except Exception:
+                db.session.rollback()
+
             session['user_id'] = user.id
-            
+
+            # Redirect user to dashboard so they can see their generated plan
             if request.is_json:
-                return jsonify({'success': True, 'redirect': url_for('setup_profile')})
-            
+                return jsonify({'success': True, 'redirect': url_for('dashboard')})
+
             flash('Account created successfully!', 'success')
-            return redirect(url_for('setup_profile'))
+            return redirect(url_for('dashboard'))
         
         return render_template('signup.html')
     
@@ -129,6 +198,8 @@ def create_app():
             user.gender = data.get('gender', user.gender)
             user.fitness_level = data.get('fitness_level', 'beginner')
             user.health_conditions = data.get('health_conditions', '')
+            if data.get('habit_goal'):
+                user.habit_goal = data.get('habit_goal')
             
             db.session.commit()
             
@@ -201,10 +272,15 @@ def create_app():
         active_diet = DietPlan.query.filter_by(user_id=user.id, is_active=True).first()
         active_workout = WorkoutPlan.query.filter_by(user_id=user.id, is_active=True).first()
         
+        # habit check-in logic
+        today = datetime.utcnow().date()
+        needs_checkin = (user.last_habit_date != today)
+
         return render_template('dashboard.html', 
                              user=user,
                              active_diet=active_diet,
-                             active_workout=active_workout)
+                             active_workout=active_workout,
+                             needs_checkin=needs_checkin)
     
     @app.route('/profile', methods=['GET', 'POST'])
     @login_required
@@ -234,6 +310,8 @@ def create_app():
                 user.fitness_level = data.get('fitness_level')
             if 'health_conditions' in data:
                 user.health_conditions = data.get('health_conditions')
+            if 'habit_goal' in data:
+                user.habit_goal = data.get('habit_goal')
             
             db.session.commit()
             
@@ -299,9 +377,86 @@ def create_app():
         db.session.commit()
         
         return jsonify({'success': True, 'plan': diet_plan.to_dict()})
+
+    @app.route('/api/generate-diet-gemini', methods=['POST'])
+    @login_required
+    def api_generate_diet_gemini():
+        # AI-based generation has been disabled to comply with frontend-only deterministic policy.
+        # Return explicit 501 Not Implemented to ensure no AI calls are made from the frontend.
+        return jsonify({'success': False, 'message': 'AI generation disabled on this server.'}), 501
+
+    # ==================== HABIT TRACKING ROUTE ====================
+    @app.route('/api/mark-habit', methods=['POST'])
+    @login_required
+    def api_mark_habit():
+        user = User.query.get(session['user_id'])
+        today = datetime.utcnow().date()
+        if user.last_habit_date == today:
+            return jsonify({'success': False, 'message': 'Already checked in today',
+                            'current_streak': user.current_streak or 0,
+                            'badges': user.habit_badges or []})
+        yesterday = today - timedelta(days=1)
+        if user.last_habit_date == yesterday:
+            user.current_streak = (user.current_streak or 0) + 1
+        else:
+            user.current_streak = 1
+        user.last_habit_date = today
+        # update badges
+        badges = user.habit_badges or []
+        if user.current_streak >= 7 and '7-day streak' not in badges:
+            badges.append('7-day streak')
+        if user.current_streak >= 30 and '30-day streak' not in badges:
+            badges.append('30-day streak')
+        if user.current_streak >= 100 and '100-day streak' not in badges:
+            badges.append('100-day streak')
+        user.habit_badges = badges
+        db.session.commit()
+        return jsonify({'success': True,
+                        'current_streak': user.current_streak,
+                        'badges': user.habit_badges})
     
     # ==================== WORKOUT PLAN ROUTES ====================
     
+    @app.route('/self-workout', methods=['GET','POST'])
+    @login_required
+    def self_workout():
+        # allows user to build a custom body‑part focused workout and save it
+        user = User.query.get(session['user_id'])
+        if request.method == 'POST':
+            body_part = request.form.get('body_part')
+            exercises_str = request.form.get('exercises')
+            try:
+                exercises = json.loads(exercises_str) if exercises_str else []
+            except Exception:
+                exercises = []
+
+            # deactivate any existing active plan (similar to generator)
+            WorkoutPlan.query.filter_by(user_id=user.id, is_active=True).update({'is_active': False})
+
+            plan_data = {
+                body_part: {
+                    'name': f'{body_part} Routine',
+                    'exercises': exercises
+                }
+            }
+
+            workout_plan = WorkoutPlan(
+                user_id=user.id,
+                title=f'Custom Workout - {body_part}',
+                description=f'User created workout for {body_part}',
+                fitness_level=user.fitness_level,
+                location='custom',
+                plan_data=plan_data,
+                is_active=True
+            )
+            db.session.add(workout_plan)
+            db.session.commit()
+
+            flash('Custom workout saved successfully!', 'success')
+            return redirect(url_for('workout_plan'))
+
+        return render_template('self_workout.html', user=user)
+
     @app.route('/workout-plan')
     @login_required
     def workout_plan():
@@ -309,6 +464,17 @@ def create_app():
         active_plan = WorkoutPlan.query.filter_by(user_id=user.id, is_active=True).first()
         all_plans = WorkoutPlan.query.filter_by(user_id=user.id).all()
         
+        # regenerate data for display so that updates to the generation logic
+        # (e.g. new YouTube links) apply even to previously created plans
+        if active_plan and active_plan.location != 'custom':
+            try:
+                generated = generate_workout_plan(user, active_plan.location)
+                # do not persist, just show updated links
+                active_plan.plan_data = generated['days']
+            except Exception:
+                # fail silently, keep old plan_data if something goes wrong
+                pass
+
         return render_template('workout_plan.html',
                              user=user,
                              active_plan=active_plan,
@@ -345,26 +511,27 @@ def create_app():
     @app.route('/progress')
     @login_required
     def progress():
-        user = User.query.get(session['user_id'])
-        all_diet_plans = DietPlan.query.filter_by(user_id=user.id).all()
-        all_workout_plans = WorkoutPlan.query.filter_by(user_id=user.id).all()
-        
-        return render_template('progress.html',
-                             user=user,
-                             diet_plans=all_diet_plans,
-                             workout_plans=all_workout_plans)
-    
+        # progress tab has been merged into analytics page
+        return redirect(url_for('analytics'))
+
     @app.route('/analytics')
     @login_required
     def analytics():
         user = User.query.get(session['user_id'])
+        # supply both first active plans (used by existing analytics UI)
         diet_plan = DietPlan.query.filter_by(user_id=user.id).first()
         workout_plan = WorkoutPlan.query.filter_by(user_id=user.id).first()
+        # also provide all plans for potential progress listing
+        all_diet_plans = DietPlan.query.filter_by(user_id=user.id).all()
+        all_workout_plans = WorkoutPlan.query.filter_by(user_id=user.id).all()
         
         return render_template('analytics.html',
                              user=user,
                              diet_plan=diet_plan,
-                             workout_plan=workout_plan)
+                             workout_plan=workout_plan,
+                             diet_plans=all_diet_plans,
+                             workout_plans=all_workout_plans)
+    
     
     @app.route('/api/mark-progress', methods=['POST'])
     @login_required
@@ -619,6 +786,12 @@ def create_app():
     @app.errorhandler(500)
     def server_error(error):
         return render_template('500.html'), 500
+    
+    @app.route('/food')
+    def food():
+        # Renders a standalone recipe page. The page reads ?id=<foodId> and
+        # uses the frontend food database to render the recipe details.
+        return render_template('food.html')
     
     return app
 

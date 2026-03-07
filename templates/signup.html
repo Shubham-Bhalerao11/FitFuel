@@ -46,6 +46,46 @@
                 <label for="email">Email Address</label>
                 <input type="email" id="email" name="email" required placeholder="you@example.com">
             </div>
+            <div class="form-row">
+                <div class="form-group" style="flex:1; margin-right:8px;">
+                    <label for="height">Height (cm)</label>
+                    <input type="number" id="height" name="height" step="0.1" placeholder="e.g. 170">
+                </div>
+                <div class="form-group" style="flex:1;">
+                    <label for="weight">Weight (kg)</label>
+                    <input type="number" id="weight" name="weight" step="0.1" placeholder="e.g. 70">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group" style="flex:1; margin-right:8px;">
+                    <label for="gender">Gender</label>
+                    <select id="gender" name="gender">
+                        <option value="">Prefer not to say</option>
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group" style="flex:1;">
+                    <label for="fitness_level">Fitness Level</label>
+                    <select id="fitness_level" name="fitness_level">
+                        <option value="beginner">Beginner</option>
+                        <option value="intermediate">Intermediate</option>
+                        <option value="advanced">Advanced</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Health Conditions (select any that apply)</label>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                    <label><input type="checkbox" name="health_conditions" value="diabetes"> Diabetes</label>
+                    <label><input type="checkbox" name="health_conditions" value="hypertension"> Hypertension</label>
+                    <label><input type="checkbox" name="health_conditions" value="heart_disease"> Heart disease</label>
+                    <label><input type="checkbox" name="health_conditions" value="lactose_intolerance"> Lactose intolerance</label>
+                    <label><input type="checkbox" name="health_conditions" value="gluten_intolerance"> Gluten intolerance</label>
+                    <label><input type="checkbox" name="health_conditions" value="high_cholesterol"> High cholesterol</label>
+                </div>
+            </div>
             <div class="form-group">
                 <label for="password">Password</label>
                 <input type="password" id="password" name="password" required placeholder="At least 6 characters">
@@ -80,6 +120,19 @@ document.getElementById('signupForm').addEventListener('submit', async function(
         email: document.getElementById('email').value,
         password: password
     };
+    // Optional profile fields
+    const height = document.getElementById('height').value;
+    const weight = document.getElementById('weight').value;
+    const gender = document.getElementById('gender').value;
+    const fitness_level = document.getElementById('fitness_level').value;
+    const healthNodes = document.querySelectorAll('input[name="health_conditions"]:checked');
+    const health_conditions = Array.from(healthNodes).map(n => n.value);
+
+    if (height) formData.height = height;
+    if (weight) formData.weight = weight;
+    if (gender) formData.gender = gender;
+    if (fitness_level) formData.fitness_level = fitness_level;
+    if (health_conditions.length) formData.health_conditions = health_conditions;
     
     try {
         const response = await fetch('{{ url_for("signup") }}', {

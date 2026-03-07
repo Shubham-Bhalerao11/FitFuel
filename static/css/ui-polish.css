@@ -1,0 +1,368 @@
+/* ========================================
+   FITFUEL UI/UX POLISH & REFINEMENT
+   Smooth Transitions, Hover Effects & Animations
+   ======================================== */
+
+/* ========== GLOBAL SMOOTHNESS ========== */
+
+* {
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+body, html {
+    scroll-behavior: smooth;
+}
+
+/* ========== NAVBAR ENHANCEMENTS ========== */
+
+.navbar {
+    animation: slideInDown 0.6s ease-out;
+}
+
+.navbar-brand {
+    position: relative;
+}
+
+.navbar-brand:hover .logo-icon {
+    animation: bounce 0.6s ease-in-out;
+}
+
+.navbar-menu li a {
+    position: relative;
+    padding: 0.5rem 0.75rem;
+    transition: all 0.3s ease;
+}
+
+.navbar-menu li a::before {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 0;
+    height: 2px;
+    background: linear-gradient(135deg, #10b981, #3b82f6);
+    transform: translateX(-50%);
+    transition: width 0.3s ease;
+}
+
+.navbar-menu li a:hover::before,
+.navbar-menu li a.active::before {
+    width: 80%;
+}
+
+/* ========== BUTTON ENHANCEMENTS ========== */
+
+.btn {
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.btn::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.4);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+}
+
+.btn:active::before {
+    width: 300px;
+    height: 300px;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+}
+
+.btn:active {
+    transform: scale(0.98);
+}
+
+.btn-primary-modern {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+}
+
+.btn-primary-modern:hover {
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+}
+
+.btn-secondary-modern {
+    background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+    color: white;
+}
+
+.btn-secondary-modern:hover {
+    background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+    box-shadow: 0 8px 25px rgba(59, 130, 246, 0.3);
+}
+
+/* ========== CARD ENHANCEMENTS ========== */
+
+.card, .plan-card, .stat-card, .exercise-card {
+    transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    border: 1px solid rgba(16, 185, 129, 0.1);
+    animation: slideInScale 0.5s ease-out;
+}
+
+.card:hover, .plan-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 35px rgba(16, 185, 129, 0.2);
+    border-color: rgba(16, 185, 129, 0.3);
+}
+
+.stat-card {
+    animation: slideInScale 0.5s ease-out;
+}
+
+.stat-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.2);
+}
+
+/* ========== INPUT FIELD ENHANCEMENTS ========== */
+
+input, select, textarea {
+    transition: all 0.3s ease;
+    border: 2px solid rgba(16, 185, 129, 0.2);
+    background: white;
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: #10b981;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+    transform: scale(1.01);
+    outline: none;
+}
+
+input::placeholder {
+    transition: all 0.3s ease;
+    color: rgba(30, 41, 59, 0.5);
+}
+
+input:focus::placeholder {
+    color: rgba(30, 41, 59, 0.3);
+}
+
+/* ========== PROGRESS BAR ENHANCEMENTS ========== */
+
+.progress-bar {
+    background: linear-gradient(90deg, #e5e7eb 0%, #f3f4f6 100%);
+    transition: all 0.4s ease;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    animation: slideInScale 0.6s ease-out;
+    position: relative;
+    background: linear-gradient(135deg, #10b981 0%, #3b82f6 100%);
+    border-radius: 8px;
+}
+
+.progress-fill::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -100%;
+    width: 100px;
+    height: 200%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+    animation: slideFromLeft 2s infinite;
+}
+
+/* ========== LINK ENHANCEMENTS ========== */
+
+a {
+    position: relative;
+    transition: color 0.3s ease;
+    color: #10b981;
+}
+
+a:visited {
+    color: #059669;
+}
+
+a:hover {
+    color: #059669;
+}
+
+/* ========== BADGE & LABEL ENHANCEMENTS ========== */
+
+.badge, .badge-modern, label, .label {
+    transition: all 0.3s ease;
+    display: inline-block;
+}
+
+.badge:hover, .badge-modern:hover {
+    transform: scale(1.05) translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* ========== GRADIENT TEXT ANIMATION ========== */
+
+.gradient-text {
+    background: linear-gradient(135deg, #10b981 0%, #3b82f6 50%, #a855f7 100%);
+    background-size: 200% 200%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: gradientShift 4s ease infinite;
+}
+
+@keyframes gradientShift {
+    0% {
+        background-position: 0% 50%;
+    }
+    50% {
+        background-position: 100% 50%;
+    }
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+/* ========== GLOW EFFECTS ========== */
+
+.glow-effect {
+    box-shadow: 0 0 15px rgba(16, 185, 129, 0.2);
+}
+
+.glow-effect:hover {
+    box-shadow: 0 0 30px rgba(16, 185, 129, 0.4);
+}
+
+/* ========== SUBTLE GRADIENTS ========== */
+
+.gradient-subtle {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.05) 0%, rgba(59, 130, 246, 0.05) 100%);
+}
+
+.gradient-light {
+    background: linear-gradient(135deg, #e0f2fe 0%, #dbeafe 100%);
+}
+
+.gradient-warm {
+    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+}
+
+/* ========== ANIMATION CLASSES ========== */
+
+.animate-fadeIn {
+    animation: fadeIn 0.6s ease-in-out;
+}
+
+.animate-slideIn {
+    animation: slideInScale 0.5s ease-out;
+}
+
+.animate-bounce {
+    animation: bounce 0.6s ease-in-out;
+}
+
+.animate-pulse {
+    animation: pulse 2s ease-in-out infinite;
+}
+
+.animate-glow {
+    animation: glow 2s ease-in-out infinite;
+}
+
+.animate-float {
+    animation: float 3s ease-in-out infinite;
+}
+
+/* ========== SMOOTH PAGE TRANSITIONS ========== */
+
+.page-enter {
+    animation: fadeIn 0.3s ease-out;
+}
+
+.page-exit {
+    animation: fadeOut 0.3s ease-out;
+}
+
+@keyframes fadeOut {
+    from {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+    }
+}
+
+/* ========== LOADING STATE STYLES ========== */
+
+.loading {
+    animation: loadingPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes loadingPulse {
+    0%, 100% {
+        opacity: 0.6;
+    }
+    50% {
+        opacity: 1;
+    }
+}
+
+.skeleton {
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: loading 1.5s infinite;
+}
+
+@keyframes loading {
+    0% {
+        background-position: 200% 0;
+    }
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+/* ========== MODAL & OVERLAY ANIMATIONS ========== */
+
+.modal {
+    animation: fadeIn 0.3s ease-out;
+}
+
+.modal-content {
+    animation: slideInScale 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ========== RESPONSIVE ADJUSTMENTS ========== */
+
+@media (max-width: 768px) {
+    .btn {
+        transition: all 0.2s ease;
+    }
+    
+    .card:hover {
+        transform: translateY(-3px);
+    }
+    
+    .card, .plan-card, .stat-card {
+        animation: slideInScale 0.4s ease-out;
+    }
+}
+
+/* ========== ACCESSIBILITY ========== */
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

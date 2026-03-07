@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}Recipe - FitFuel{% endblock %}
+
+{% block content %}
+<style>
+    .recipe-page { padding: 2rem; max-width: 900px; margin: 0 auto; }
+    .recipe-header { display:flex; justify-content:space-between; align-items:center; gap:1rem; }
+    .recipe-title { font-size:2rem; margin:0; }
+    .prep-time { color:var(--light-text); }
+    .ingredients, .instructions, .nutrition { background:var(--white); padding:1rem; border-radius:8px; box-shadow:var(--shadow); margin-top:1rem; }
+    .ingredients ul { margin:0; padding-left:1.2rem; }
+    .instructions ol { margin:0; padding-left:1.2rem; }
+    .back-link { display:inline-block; margin-top:1rem; }
+</style>
+
+<div class="recipe-page">
+    <div class="recipe-header">
+        <h1 id="foodName" class="recipe-title">Recipe</h1>
+        <div id="prepTime" class="prep-time"></div>
+    </div>
+
+    <div id="healthTags" style="margin-top:0.5rem;"></div>
+
+    <div id="videoSection" style="margin-top:1rem;"></div>
+
+    <div class="ingredients" id="ingredientsSection">
+        <h3>Ingredients</h3>
+        <ul id="ingredientsList"></ul>
+    </div>
+
+    <div class="instructions" id="instructionsSection">
+        <h3>Cooking Instructions</h3>
+        <ol id="instructionsList"></ol>
+    </div>
+
+    <div class="nutrition" id="nutritionSection">
+        <h3>Nutritional Information</h3>
+        <div id="nutritionGrid"></div>
+    </div>
+
+    <a class="back-link btn btn-secondary" href="/diet-plan">← Back to Diet Plan</a>
+</div>
+
+<script src="{{ url_for('static', filename='js/food-database.js') }}"></script>
+<script src="{{ url_for('static', filename='js/diet-generator.js') }}"></script>
+<script>
+    function getQueryParam(name) {
+        const params = new URLSearchParams(window.location.search);
+        return params.get(name);
+    }
+
+    function renderFood(food) {
+        if (!food) {
+            document.getElementById('foodName').textContent = 'Recipe not found';
+            return;
+        }
+        document.getElementById('foodName').textContent = food.name;
+        document.getElementById('prepTime').textContent = 'Prep: ' + (food.prepTime || 'N/A');
+
+        // Health tags
+        const tagContainer = document.getElementById('healthTags');
+        tagContainer.innerHTML = '';
+        if (food.healthTags && food.healthTags.length) {
+            food.healthTags.forEach(t => {
+                const span = document.createElement('span');
+                span.className = 'health-tag';
+                span.style.marginRight = '6px';
+                span.textContent = t.replace(/-/g, ' ');
+                tagContainer.appendChild(span);
+            });
+        }
+
+        // Optional video
+        const videoSection = document.getElementById('videoSection');
+        videoSection.innerHTML = '';
+        if (food.video) {
+            // if it's a YouTube URL try to embed
+            let embed = '';
+            try {
+                const url = new URL(food.video);
+                if (url.hostname.includes('youtube') || url.hostname.includes('youtu.be')) {
+                    let vid = '';
+                    if (url.hostname.includes('youtu.be')) vid = url.pathname.slice(1);
+                    else vid = url.searchParams.get('v');
+                    if (vid) embed = `<div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:8px;box-shadow:var(--shadow);"><iframe src="https://www.youtube.com/embed/${vid}" frameborder="0" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;"></iframe></div>`;
+                }
+            } catch(e) {
+                // not a valid URL — ignore
+            }
+            if (!embed) {
+                embed = `<div style="padding:1rem;background:var(--light-bg);border-radius:8px;">Video: <a href="${food.video}" target="_blank" rel="noreferrer noopener">Watch demo</a></div>`;
+            }
+            videoSection.innerHTML = embed;
+        }
+
+        // Ingredients
+        const ingList = document.getElementById('ingredientsList');
+        ingList.innerHTML = '';
+        (food.ingredients || []).forEach(i => {
+            const li = document.createElement('li');
+            li.textContent = i;
+            ingList.appendChild(li);
+        });
+
+        // Instructions
+        const instList = document.getElementById('instructionsList');
+        instList.innerHTML = '';
+        (food.recipe || []).forEach(s => {
+            const li = document.createElement('li');
+            li.textContent = s;
+            instList.appendChild(li);
+        });
+
+        // Nutrition
+        const nutGrid = document.getElementById('nutritionGrid');
+        nutGrid.innerHTML = `
+            <div><strong>Calories:</strong> ${food.calories} kcal</div>
+            <div><strong>Protein:</strong> ${food.macros.protein} g</div>
+            <div><strong>Carbs:</strong> ${food.macros.carbs} g</div>
+            <div><strong>Fats:</strong> ${food.macros.fats} g</div>
+        `;
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const id = getQueryParam('id');
+        let food = null;
+        // First try to find the meal in the user's currentPlan saved to localStorage
+        try {
+            const saved = localStorage.getItem('fitfuel_current_plan');
+            if (saved) {
+                const cp = JSON.parse(saved);
+                for (const d of Object.keys(cp.plan || {})) {
+                    const day = cp.plan[d];
+                    ['breakfast','lunch','snack','dinner'].forEach(mt => {
+                        if (day[mt] && day[mt].id === id) food = day[mt];
+                    });
+                    if (food) return;
+                }
+            }
+        } catch (e) { }
+        if (!food && typeof FOOD_DATABASE !== 'undefined') {
+            food = FOOD_DATABASE.find(f => f.id === id) || null;
+        }
+        renderFood(food);
+    });
+</script>
+
+{% endblock %}

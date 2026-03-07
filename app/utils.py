@@ -492,7 +492,7 @@ def generate_workout_plan(user, location='home'):
                 'name': 'Power Bench',
                 'exercises': [
                     {'name': 'Competition Bench Press', 'sets': 5, 'reps': '3-5', 'difficulty': 'Hard', 'youtube': 'rT7DgCr-3pg'},
-                    {'name': 'Pin Press', 'sets': 4, 'reps': '5-6', 'difficulty': 'Hard', 'youtube': 'V1g-iP0_uNE'},
+                    {'name': 'Pin Press', 'sets': 4, 'reps': '5-6', 'difficulty': 'Hard', 'youtube': 'zxDZC4Wekj4'},
                     {'name': 'Speed Work', 'sets': 8, 'reps': '3', 'difficulty': 'Hard', 'youtube': 'wFfp5lqGWAI'}
                 ]
             },
@@ -544,6 +544,121 @@ def generate_workout_plan(user, location='home'):
         }
     }
     
+    # override with user-provided routines (same for all levels)
+    new_gym_plan = {
+        'Monday': {
+            'name': 'Bench & Speed Push',
+            'exercises': [
+                {'name': 'Bench Press', 'sets': 1, 'reps': '', 'difficulty': '', 'youtube': 'HmzhfGUGQRc'},
+                {'name': 'Pin Press', 'sets': 1, 'reps': '', 'difficulty': '', 'youtube': 'Zx_jGBI34IE'},
+                {'name': 'Speed Work (Bench)', 'sets': 1, 'reps': '', 'difficulty': '', 'youtube': '9SdwTIG6hJY'}
+            ]
+        },
+        'Tuesday': {
+            'name': 'Deadlift & Pull Speed',
+            'exercises': [
+                {'name': 'Deadlift', 'sets': 1, 'reps': '', 'difficulty': '', 'youtube': 'm__vJ_Fqsy4'},
+                {'name': 'Speed Deadlift', 'sets': 1, 'reps': '', 'difficulty': '', 'youtube': 'McCDaAsSeRc'},
+                {'name': 'Sumo Deadlift', 'sets': 1, 'reps': '', 'difficulty': '', 'youtube': '1ltxpKdXkG4'}
+            ]
+        },
+        'Wednesday': {
+            'name': 'Incline & Lockout Push',
+            'exercises': [
+                {'name': 'Incline Bench Press', 'sets': 1, 'reps': '', 'difficulty': '', 'youtube': 'bf93PZWLeF8'},
+                {'name': 'Heavy Dips / Lower Chest', 'sets': 1, 'reps': '', 'difficulty': '', 'youtube': 's5dEc154cCc'},
+                {'name': 'Board Press', 'sets': 1, 'reps': '', 'difficulty': '', 'youtube': '9OGo5xPgEQA'}
+            ]
+        },
+        'Thursday': {
+            'name': 'Squat & Speed Legs',
+            'exercises': [
+                {'name': 'Squats', 'sets': 1, 'reps': '', 'difficulty': '', 'youtube': '5b1Lcwf-4Qo'},
+                {'name': 'Box Squats', 'sets': 1, 'reps': '', 'difficulty': '', 'youtube': '5b1Lcwf-4Qo'},
+                {'name': 'Speed Squats', 'sets': 1, 'reps': '', 'difficulty': '', 'youtube': 'RVUgfoMW-UI'}
+            ]
+        },
+        'Friday': {
+            'name': 'Front Squat & Hinge',
+            'exercises': [
+                {'name': 'Front Squats', 'sets': 1, 'reps': '', 'difficulty': '', 'youtube': 'g53oBdfEbsM'},
+                {'name': 'Good Morning', 'sets': 1, 'reps': '', 'difficulty': '', 'youtube': 'ivfRflssBW0'},
+                {'name': 'Pendulum Squats', 'sets': 1, 'reps': '', 'difficulty': '', 'youtube': 'QWpqw9-wdBE'}
+            ]
+        },
+        'Saturday': {
+            'name': 'Heavy Pull',
+            'exercises': [
+                {'name': 'Heavy Rows', 'sets': 1, 'reps': '', 'difficulty': '', 'youtube': 'gUHrUS471gI'},
+                {'name': 'Weighted Pull-ups', 'sets': 1, 'reps': '', 'difficulty': '', 'youtube': 'isb931sXMkE'}
+            ]
+        },
+        'Sunday': {
+            'name': 'Active Recovery',
+            'exercises': [
+                {'name': 'Light Cardio', 'sets': 1, 'reps': '', 'difficulty': '', 'youtube': 'bDCeXbMJVNs'}
+            ]
+        }
+    }
+    gym_workouts = {lvl: new_gym_plan for lvl in gym_workouts.keys()}
+
+    new_home_plan = {
+        'Monday': {
+            'name': 'Home Push (Bench Alternatives)',
+            'exercises': [
+                {'name': 'Floor Press (Bench Alt)', 'sets': 1, 'reps': '', 'difficulty': '', 'youtube': 'qtlTsNgweeQ'},
+                {'name': 'Dead-Stop Floor Press (Pin Press Alt)', 'sets': 1, 'reps': '', 'difficulty': '', 'youtube': '2RZ6Vvvy6Ok'},
+                {'name': 'Decline Push-ups (Speed / Upper Alt)', 'sets': 1, 'reps': '', 'difficulty': '', 'youtube': 's5dEc154cCc'}
+            ]
+        },
+        'Tuesday': {
+            'name': 'Home Pull (Deadlift Alternatives)',
+            'exercises': [
+                {'name': 'Dumbbell Deadlift', 'sets': 1, 'reps': '', 'difficulty': '', 'youtube': 'NGmIqJnoGHQ'},
+                {'name': 'Broad Jumps (Speed Deadlift Alt)', 'sets': 1, 'reps': '', 'difficulty': '', 'youtube': 'EzeNIOZxJSo'},
+                {'name': 'Dumbbell Swings (Sumo Alt)', 'sets': 1, 'reps': '', 'difficulty': '', 'youtube': '9BeqToPdA_o'}
+            ]
+        },
+        'Wednesday': {
+            'name': 'Home Incline & Lockout',
+            'exercises': [
+                {'name': 'Elevated Decline Push-ups (Incline Alt)', 'sets': 1, 'reps': '', 'difficulty': '', 'youtube': '91W5bSvnqbo'},
+                {'name': 'Floor Press for Triceps (Heavy Dips Alt)', 'sets': 1, 'reps': '', 'difficulty': '', 'youtube': 'BNmuEW3A-pQ'},
+                {'name': 'Paused DB Floor Press (Board Press Alt)', 'sets': 1, 'reps': '', 'difficulty': '', 'youtube': 'bqFAV8Y-6K0'}
+            ]
+        },
+        'Thursday': {
+            'name': 'Home Squat & Speed',
+            'exercises': [
+                {'name': 'Bodyweight Squats to Bench / Couch', 'sets': 1, 'reps': '', 'difficulty': '', 'youtube': 'vIeB5oDW9P8'},
+                {'name': 'High Box Squats', 'sets': 1, 'reps': '', 'difficulty': '', 'youtube': '1QKrjYLqEZw'},
+                {'name': 'Jump Squats (Speed Alt)', 'sets': 1, 'reps': '', 'difficulty': '', 'youtube': 'IrJfIbx96hk'}
+            ]
+        },
+        'Friday': {
+            'name': 'Home Quad & Hinge',
+            'exercises': [
+                {'name': 'Bulgarian Split Squats (Front Squat Alt)', 'sets': 1, 'reps': '', 'difficulty': '', 'youtube': '3xHavuvHAxU'},
+                {'name': 'Superman Exercise (Good Morning Alt)', 'sets': 1, 'reps': '', 'difficulty': '', 'youtube': 'LF7IIMTzSPk'},
+                {'name': '2-Point Superman (Pendulum / Core Alt)', 'sets': 1, 'reps': '', 'difficulty': '', 'youtube': '2WBUezsYkk4'}
+            ]
+        },
+        'Saturday': {
+            'name': 'Home Heavy Pull',
+            'exercises': [
+                {'name': 'Underhand Rows (Heavy Row Alt)', 'sets': 1, 'reps': '', 'difficulty': '', 'youtube': 'YQtBGqN7-9c'},
+                {'name': 'Underhand Flex Hang (Pull-up Alt)', 'sets': 1, 'reps': '', 'difficulty': '', 'youtube': 'rsKVjKQ6yVk'}
+            ]
+        },
+        'Sunday': {
+            'name': 'Home Active Recovery',
+            'exercises': [
+                {'name': 'Jacks into Broad Jumps (Light Cardio)', 'sets': 1, 'reps': '', 'difficulty': '', 'youtube': 'XR-CcQoDo_o'}
+            ]
+        }
+    }
+    home_workouts = {lvl: new_home_plan for lvl in home_workouts.keys()}
+
     # Select workout based on location and fitness level
     if location == 'gym':
         selected_workouts = gym_workouts

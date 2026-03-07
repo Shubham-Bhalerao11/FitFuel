@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>FitFuel Button Test</title>
+    <style>
+        body { font-family: Arial; max-width: 800px; margin: 50px auto; background: #f5f5f5; }
+        .test-box { background: white; padding: 20px; border-radius: 8px; margin: 10px 0; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .pass { color: green; font-weight: bold; }
+        .fail { color: red; font-weight: bold; }
+        button { padding: 10px 20px; background: #10b981; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; }
+        input { padding: 8px; margin: 5px 0; width: 100%; box-sizing: border-box; }
+        pre { background: #f0f0f0; padding: 10px; border-radius: 4px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>🍽️ FitFuel Button Generation Test</h1>
+    
+    <div class="test-box">
+        <h2>Step 1: Load JS Modules</h2>
+        <div id="moduleStatus"></div>
+    </div>
+
+    <div class="test-box">
+        <h2>Step 2: Test Quick Generation (Using Current Inputs)</h2>
+        <div>
+            <label>BMI:</label>
+            <input type="number" id="testBmi" value="22" step="0.1">
+            <label>Weight (kg):</label>
+            <input type="number" id="testWeight" value="70" step="0.1">
+            <label>Goal:</label>
+            <select id="testGoal">
+                <option value="maintain">Maintain</option>
+                <option value="loss">Loss</option>
+                <option value="gain">Gain</option>
+            </select>
+        </div>
+        <button onclick="testQuickGenerate()">Test Quick Generation</button>
+        <div id="quickGenResult"></div>
+    </div>
+
+    <div class="test-box">
+        <h2>Step 3: Test Modal Generation</h2>
+        <button onclick="testModalGenerate()">Test Modal Generation</button>
+        <div id="modalGenResult"></div>
+    </div>
+
+    <div class="test-box">
+        <h2>Step 4: Plan Preview</h2>
+        <pre id="planPreview">No plan generated yet</pre>
+    </div>
+
+    <script src="/static/js/food-database.js"></script>
+    <script src="/static/js/diet-generator.js"></script>
+    <script src="/static/js/workout-generator.js"></script>
+    
+    <script>
+        let testCurrentPlan = null;
+
+        function log(msg) { console.log('[TEST]', msg); }
+
+        window.addEventListener('load', () => {
+            checkModules();
+        });
+
+        function checkModules() {
+            log('Checking modules...');
+            const status = document.getElementById('moduleStatus');
+            let html = '';
+
+            // Check FOOD_DATABASE
+            if (typeof FOOD_DATABASE !== 'undefined' && FOOD_DATABASE.length > 0) {
+                html += `<div class="pass">✓ FOOD_DATABASE: ${FOOD_DATABASE.length} items</div>`;
+            } else {
+                html += `<div class="fail">✗ FOOD_DATABASE not loaded</div>`;
+            }
+
+            // Check DietPlanGenerator
+            if (typeof DietPlanGenerator !== 'undefined') {
+                html += `<div class="pass">✓ DietPlanGenerator class available</div>`;
+            } else {
+                html += `<div class="fail">✗ DietPlanGenerator not found</div>`;
+            }
+
+            // Check dietGenerator instance
+            if (typeof dietGenerator !== 'undefined') {
+                html += `<div class="pass">✓ dietGenerator instance created</div>`;
+            } else {
+                html += `<div class="fail">✗ dietGenerator instance not found</div>`;
+            }
+
+            // Check workoutGenerator
+            if (typeof workoutGenerator !== 'undefined') {
+                html += `<div class="pass">✓ workoutGenerator available</div>`;
+            } else {
+                html += `<div class="fail">✗ workoutGenerator not found</div>`;
+            }
+
+            status.innerHTML = html;
+            log('Modules checked');
+        }
+
+        function testQuickGenerate() {
+            const result = document.getElementById('quickGenResult');
+            result.innerHTML = '<p style="color:blue;">Generating...</p>';
+            
+            try {
+                log('Quick Generate Test Starting');
+                const bmi = parseFloat(document.getElementById('testBmi').value);
+                const weight = parseFloat(document.getElementById('testWeight').value);
+                const goal = document.getElementById('testGoal').value;
+                
+                log(`Params: BMI=${bmi}, Weight=${weight}, Goal=${goal}`);
+
+                if (!bmi || !weight || isNaN(bmi) || isNaN(weight)) {
+                    result.innerHTML = '<p class="fail">✗ Invalid BMI or Weight</p>';
+                    return;
+                }
+
+                // Clear history
+                try { if (dietGenerator) dietGenerator.clearHistory('test'); } catch(e) { log('Clear error: ' + e); }
+                
+                setTimeout(() => {
+                    try {
+                        testCurrentPlan = dietGenerator.generateSevenDayPlan(bmi, weight, 'both', [], goal, 'test');
+                        
+                        if (testCurrentPlan && testCurrentPlan.plan && Object.keys(testCurrentPlan.plan).length === 7) {
+                            result.innerHTML = '<p class="pass">✓ Plan generated successfully (7 days)</p>';
+                            
+                            // Show stats
+                            const days = Object.keys(testCurrentPlan.plan);
+                            let mealCount = 0;
+                            days.forEach(day => {
+                                ['breakfast', 'lunch', 'snack', 'dinner'].forEach(meal => {
+                                    if (testCurrentPlan.plan[day][meal] && testCurrentPlan.plan[day][meal].id) mealCount++;
+                                });
+                            });
+                            result.innerHTML += `<p>Total Meals Generated: ${mealCount}</p>`;
+                            result.innerHTML += `<p>Calorie Target: ${testCurrentPlan.calorieTarget} kcal/day</p>`;
+                            
+                            // Show preview
+                            document.getElementById('planPreview').textContent = JSON.stringify(testCurrentPlan, null, 2);
+                        } else {
+                            result.innerHTML = '<p class="fail">✗ Plan structure invalid</p>';
+                        }
+                    } catch (err) {
+                        log('Generation error: ' + err.message);
+                        result.innerHTML = `<p class="fail">✗ Error: ${err.message}</p>`;
+                    }
+                }, 300);
+            } catch (err) {
+                log('Outer error: ' + err.message);
+                result.innerHTML = `<p class="fail">✗ Error: ${err.message}</p>`;
+            }
+        }
+
+        function testModalGenerate() {
+            const result = document.getElementById('modalGenResult');
+            result.innerHTML = '<p style="color:blue;">Testing modal generation...</p>';
+            
+            try {
+                log('Modal Generate Test Starting');
+                const bmi = 25;
+                const weight = 80;
+                const goal = 'loss';
+                const conditions = [];
+                
+                log(`Test params: BMI=${bmi}, Weight=${weight}, Goal=${goal}`);
+
+                // Clear history
+                try { if (dietGenerator) dietGenerator.clearHistory('modal-test'); } catch(e) {}
+                
+                setTimeout(() => {
+                    try {
+                        testCurrentPlan = dietGenerator.generateSevenDayPlan(bmi, weight, 'both', conditions, goal, 'modal-test');
+                        
+                        if (testCurrentPlan && testCurrentPlan.plan) {
+                            result.innerHTML = '<p class="pass">✓ Modal generation successful</p>';
+                            result.innerHTML += `<p>Goal: ${testCurrentPlan.goal}</p>`;
+                            result.innerHTML += `<p>Calorie Target: ${testCurrentPlan.calorieTarget} kcal</p>`;
+                            result.innerHTML += `<p>BMI Category: ${testCurrentPlan.bmi}</p>`;
+                            
+                            document.getElementById('planPreview').textContent = JSON.stringify(testCurrentPlan, null, 2);
+                        } else {
+                            result.innerHTML = '<p class="fail">✗ Generation failed</p>';
+                        }
+                    } catch (err) {
+                        log('Generation error: ' + err.message);
+                        result.innerHTML = `<p class="fail">✗ Error: ${err.message}</p>`;
+                    }
+                }, 300);
+            } catch (err) {
+                result.innerHTML = `<p class="fail">✗ Error: ${err.message}</p>`;
+            }
+        }
+
+        log('Test page loaded');
+    </script>
+</body>
+</html>

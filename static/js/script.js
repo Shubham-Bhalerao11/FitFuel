@@ -22,6 +22,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Fade in elements on page load
     observeElements();
+
+    // display daily motivation quote if section exists
+    displayDailyMotivation();
 });
 
 // ==================== INTERSECTION OBSERVER FOR ANIMATIONS ==================== 
@@ -78,6 +81,8 @@ function showNotification(message, type = 'success') {
     const notification = document.createElement('div');
     notification.className = `alert alert-${type} slide-in-right`;
     notification.textContent = message;
+    // force black text regardless of theme/style
+    notification.style.setProperty('color', '#000', 'important');
     notification.style.position = 'fixed';
     notification.style.top = '20px';
     notification.style.right = '20px';
@@ -125,6 +130,38 @@ function handleResponsive() {
 
 window.addEventListener('resize', handleResponsive);
 handleResponsive();
+
+// ==================== DAILY MOTIVATION ==================== 
+// Array of motivational quotes for dashboard
+const DAILY_QUOTES = [
+    "Success starts with self-discipline.",
+    "Push yourself because no one else will do it for you.",
+    "Your only limit is your mind.",
+    "Small daily improvements lead to big results.",
+    "Consistency is what transforms average into excellence.",
+    "Don't stop when you're tired, stop when you're done.",
+    "The body achieves what the mind believes.",
+    "Wake up with determination. Go to bed with satisfaction.",
+    "Your future self will thank you for today's effort.",
+    "Every workout counts, no matter how small.",
+    "Discipline is choosing what you want most over what you want now.",
+    "Dream big. Start small. Act now.",
+    "The pain you feel today will be the strength you feel tomorrow.",
+    "Take care of your body. It's the only place you have to live.",
+    "Hard work beats talent when talent doesn't work hard.",
+    "Strength comes from overcoming what you thought you couldn't.",
+    "Believe in yourself and your journey.",
+    "Your health is your real wealth.",
+    "Fitness is not a destination, it's a lifestyle.",
+    "Consistency builds champions."
+];
+
+function displayDailyMotivation() {
+    const container = document.getElementById('motivationText');
+    if (!container) return;
+    const quote = DAILY_QUOTES[Math.floor(Math.random() * DAILY_QUOTES.length)];
+    container.textContent = quote;
+}
 
 // ==================== ANIMATION UTILITIES ==================== 
 

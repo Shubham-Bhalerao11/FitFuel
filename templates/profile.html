@@ -220,6 +220,15 @@
                             </select>
                         </div>
                         <div class="form-group">
+                            <label for="habit_goal">Habit Goal</label>
+                            <select id="habit_goal" name="habit_goal">
+                                <option value="">No goal selected</option>
+                                <option value="lose weight" {% if user.habit_goal == 'lose weight' %}selected{% endif %}>Lose weight</option>
+                                <option value="gain muscle" {% if user.habit_goal == 'gain muscle' %}selected{% endif %}>Gain muscle</option>
+                                <option value="maintain fitness" {% if user.habit_goal == 'maintain fitness' %}selected{% endif %}>Maintain fitness</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
                             <label for="health_conditions">Health Conditions (Optional)</label>
                             <textarea id="health_conditions" name="health_conditions" placeholder="Any injuries, allergies, or medical conditions...">{{ user.health_conditions or '' }}</textarea>
                         </div>
@@ -309,6 +318,7 @@ document.getElementById('fitnessForm').addEventListener('submit', async function
         height: document.getElementById('height').value,
         weight: document.getElementById('weight').value,
         fitness_level: document.getElementById('fitness_level').value,
+        habit_goal: document.getElementById('habit_goal').value,
         health_conditions: document.getElementById('health_conditions').value
     };
     

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diet System Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 1200px; margin: 0 auto; padding: 20px; background: #f5f5f5; }
+        .test-container { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin: 10px 0; }
+        .test-result { padding: 10px; margin: 10px 0; border-radius: 4px; border-left: 4px solid #ddd; }
+        .test-result.pass { background: #d4edda; border-left-color: #28a745; color: #155724; }
+        .test-result.fail { background: #f8d7da; border-left-color: #dc3545; color: #721c24; }
+        .test-result.info { background: #d1ecf1; border-left-color: #0c5460; color: #0c5460; }
+        button { background: #10b981; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; font-size: 16px; }
+        .food-list { max-height: 300px; overflow-y: auto; border: 1px solid #ddd; padding: 10px; border-radius: 4px; }
+        .food-item { padding: 5px; background: #f9f9f9; margin: 5px 0; border-radius: 3px; }
+    </style>
+</head>
+<body>
+    <h1>🍽️ FitFuel Diet System Test Suite</h1>
+    <div class="test-container">
+        <h2>Test Results</h2>
+        <div id="results"></div>
+    </div>
+    <div class="test-container">
+        <h2>Manual Test</h2>
+        <button onclick="runAllTests()">Run All Tests</button>
+        <button onclick="testGeneration()">Test Plan Generation</button>
+        <button onclick="clearStorage()">Clear LocalStorage</button>
+    </div>
+    <div class="test-container">
+        <h2>Generated Plan Preview</h2>
+        <div id="planPreview" style="max-height: 500px; overflow-y: auto; white-space: pre-wrap; font-size: 12px; background: #f9f9f9; padding: 10px; border-radius: 4px;"></div>
+    </div>
+    <div class="test-container">
+        <h2>Food Database Info</h2>
+        <div id="foodInfo"></div>
+    </div>
+    <script src="/static/js/food-database.js"></script>
+    <script src="/static/js/diet-generator.js"></script>
+    <script src="/static/js/workout-generator.js"></script>
+    <script>
+        const resultsDiv = document.getElementById('results');
+        function addResult(title, passed, message) {
+            const result = document.createElement('div');
+            result.className = `test-result ${passed ? 'pass' : (message ? 'fail' : 'info')}`;
+            result.textContent = `${passed ? '✓' : '✗'} ${title}: ${message || ''}`;
+            resultsDiv.appendChild(result);
+        }
+        function runAllTests() {
+            resultsDiv.innerHTML = '';
+            try { if (typeof FOOD_DATABASE !== 'undefined' && FOOD_DATABASE.length > 0) { addResult('Food Database', true, `${FOOD_DATABASE.length} items loaded`); } else { addResult('Food Database', false, 'Not loaded or empty'); } } catch (e) { addResult('Food Database', false, e.message); }
+            try { if (typeof BMI_RANGES !== 'undefined' && Object.keys(BMI_RANGES).length > 0) { addResult('BMI Ranges', true, `${Object.keys(BMI_RANGES).length} categories`); } else { addResult('BMI Ranges', false, 'Not defined'); } } catch (e) { addResult('BMI Ranges', false, e.message); }
+            try { if (typeof filterFoodsByPreferences === 'function') { const filtered = filterFoodsByPreferences(22, 'both', []); addResult('filterFoodsByPreferences', true, `Returns ${filtered.length} items`); } else { addResult('filterFoodsByPreferences', false, 'Function not found'); } } catch (e) { addResult('filterFoodsByPreferences', false, e.message); }
+            try { if (typeof getCalorieTarget === 'function') { const cal = getCalorieTarget(22, 70); addResult('getCalorieTarget', true, `${cal} calories for BMI 22, 70kg`); } else { addResult('getCalorieTarget', false, 'Function not found'); } } catch (e) { addResult('getCalorieTarget', false, e.message); }
+            try { if (typeof DietPlanGenerator !== 'undefined') { const gen = new DietPlanGenerator(); if (typeof gen.generateSevenDayPlan === 'function') { addResult('DietPlanGenerator', true, 'Class initialized with methods'); } else { addResult('DietPlanGenerator', false, 'Methods not found'); } } else { addResult('DietPlanGenerator', false, 'Class not found'); } } catch (e) { addResult('DietPlanGenerator', false, e.message); }
+            try { const gen = new DietPlanGenerator(); const plan = gen.generateSevenDayPlan(22, 70, 'both', [], 'maintain'); if (plan && plan.plan && Object.keys(plan.plan).length === 7) { addResult('Plan Generation', true, '7-day plan created'); const preview = document.getElementById('planPreview'); preview.textContent = JSON.stringify(plan, null, 2); } else { addResult('Plan Generation', false, 'Plan structure invalid'); } } catch (e) { addResult('Plan Generation', false, e.message); }
+
+            // Workout checks
+            try { if (typeof workoutGenerator !== 'undefined') { const wplan = workoutGenerator.generateWeeklyWorkouts('beginner', 22, 'maintain'); if (wplan && Object.keys(wplan.plan).length === 7) { addResult('Workout Generator', true, 'Weekly workout plan created'); } else { addResult('Workout Generator', false, 'Invalid workout plan'); } } else { addResult('Workout Generator', false, 'workoutGenerator not found'); } } catch (e) { addResult('Workout Generator', false, e.message); }
+
+            // Video field checks
+            try { const withVideo = FOOD_DATABASE.filter(f => f.video).length; addResult('Video Fields', true, `${withVideo} items have video links`); } catch (e) { addResult('Video Fields', false, e.message); }
+
+            // Plan -> DB consistency checks
+            try { const gen = new DietPlanGenerator(); const plan = gen.generateSevenDayPlan(22,70,'both',[], 'maintain'); let allFound = true; for (let day in plan.plan) { for (let mealType in plan.plan[day]) { const meal = plan.plan[day][mealType]; if (meal && meal.id) { const found = FOOD_DATABASE.find(f => f.id === meal.id); if (!found) { allFound = false; addResult('Plan Consistency', false, `Missing food id ${meal.id}`); break; } } } if (!allFound) break; } if (allFound) addResult('Plan Consistency', true, 'All meal IDs map to FOOD_DATABASE'); } catch(e) { addResult('Plan Consistency', false, e.message); }
+            displayFoodInfo();
+        }
+        function testGeneration() {
+            try { const bmi = 25; const weight = 75; const pref = 'both'; const conditions = []; const gen = new DietPlanGenerator(); const plan = gen.generateSevenDayPlan(bmi, weight, pref, conditions); const preview = document.getElementById('planPreview'); preview.textContent = JSON.stringify(plan, null, 2); addResult('Manual Generation Test', true, `Generated plan for BMI ${bmi}, Weight ${weight}kg`); } catch (e) { addResult('Manual Generation Test', false, e.message); }
+        }
+        function clearStorage() { localStorage.clear(); addResult('Clear Storage', true, 'LocalStorage cleared'); }
+        function displayFoodInfo() { const info = document.getElementById('foodInfo'); const veg = FOOD_DATABASE.filter(f => f.category === 'Veg').length; const nonVeg = FOOD_DATABASE.filter(f => f.category === 'Non-Veg').length; const breakfast = FOOD_DATABASE.filter(f => f.mealType === 'breakfast').length; const lunch = FOOD_DATABASE.filter(f => f.mealType === 'lunch').length; const dinner = FOOD_DATABASE.filter(f => f.mealType === 'dinner').length; const snack = FOOD_DATABASE.filter(f => f.mealType === 'snack').length; info.innerHTML = `\n                <div class="test-result info">\n                    <strong>Total Foods:</strong> ${FOOD_DATABASE.length}<br>\n                    <strong>Vegetarian:</strong> ${veg} items<br>\n                    <strong>Non-Vegetarian:</strong> ${nonVeg} items<br>\n                    <strong>Breakfast:</strong> ${breakfast} items<br>\n                    <strong>Lunch:</strong> ${lunch} items<br>\n                    <strong>Dinner:</strong> ${dinner} items<br>\n                    <strong>Snack:</strong> ${snack} items<br>\n                </div>\n                <h3>Sample Foods:</h3>\n                <div class="food-list">\n                    ${FOOD_DATABASE.slice(0, 10).map(f => `\n                        <div class="food-item">\n                            <strong>${f.name}</strong> (${f.category})<br>\n                            ${f.mealType.toUpperCase()} - ${f.calories} kcal\n                        </div>\n                    `).join('')}\n                </div>\n            `; }
+        window.addEventListener('load', () => { runAllTests(); });
+    </script>
+</body>
+</html>

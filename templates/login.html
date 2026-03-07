@@ -97,6 +97,8 @@ document.getElementById('loginForm').addEventListener('submit', async function(e
     };
     
     try {
+        // Save demo user locally for UI personalization (frontend-only enhancement)
+        try { localStorage.setItem('fitfuel_user', JSON.stringify({ email: formData.email })); } catch (e) {}
         const response = await fetch('{{ url_for("login") }}', {
             method: 'POST',
             headers: {

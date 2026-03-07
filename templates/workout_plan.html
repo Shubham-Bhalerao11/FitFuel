@@ -23,20 +23,62 @@
         flex-wrap: wrap;
     }
 
+    .cards-container {
+        display: grid;
+        gap: 1.5rem;
+        /* default to 1 column, will expand with media queries */
+        grid-template-columns: repeat(1, 1fr);
+    }
+
+    /* responsive columns: mobile 1, tablet 2, desktop 3 */
+    @media (min-width: 640px) {
+        .cards-container {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+    @media (min-width: 1024px) {
+        .cards-container {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+
     .exercise-card {
         background: linear-gradient(135deg, var(--white) 0%, #f0fdf4 100%);
         border-left: 4px solid var(--primary-color);
         padding: 1.5rem;
-        border-radius: 0.75rem;
+        border-radius: 1rem;
         margin-bottom: 1rem;
-        box-shadow: var(--shadow-sm);
-        transition: var(--transition);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
         border: 1px solid var(--light-border);
     }
 
     .exercise-card:hover {
-        box-shadow: var(--shadow-lg);
-        transform: translateY(-4px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        transform: translateY(-5px);
+    }
+
+    .exercise-btn {
+        padding: 0.5rem 1rem;
+        border: none;
+        border-radius: 0.6rem;
+        cursor: pointer;
+        font-size: 0.9rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .exercise-btn:hover {
+        transform: scale(1.03);
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .exercise-card.completed {
+        background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+        opacity: 0.85;
     }
 
     .exercise-name {
@@ -84,6 +126,51 @@
         border: none;
     }
 
+    .exercise-actions {
+        display: flex;
+        gap: 0.75rem;
+        margin-top: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .exercise-btn {
+        padding: 0.5rem 1rem;
+        border: none;
+        border-radius: 0.4rem;
+        cursor: pointer;
+        font-size: 0.9rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .exercise-btn-complete {
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+        color: white;
+    }
+
+    .exercise-btn-complete:hover {
+        transform: scale(1.05);
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+
+    .exercise-btn-complete.done {
+        background: linear-gradient(135deg, #10b981, #059669);
+    }
+
+    .exercise-btn-video {
+        background: rgba(59, 130, 246, 0.1);
+        color: var(--primary-color);
+        border: 1px solid var(--primary-color);
+    }
+
+    .exercise-btn-video:hover {
+        background: rgba(59, 130, 246, 0.2);
+    }
+
+
     .day-section {
         margin-bottom: 3rem;
     }
@@ -122,8 +209,12 @@
     }
 
     .plan-tab.active {
-        color: var(--primary-color);
+        color: #ffffff !important;
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
         border-bottom-color: var(--primary-color);
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+        font-weight: 700;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
     }
 
     .plan-section {
@@ -156,6 +247,19 @@
         z-index: 1000;
         justify-content: center;
         align-items: center;
+    }
+    /* modal text should be dark for readability */
+    #generateModal .modal-content,
+    #generateModal .modal-content label,
+    #generateModal .modal-content select,
+    #generateModal .modal-content option,
+    #generateModal .modal-content h3 {
+        color: #000 !important;
+    }
+    #generateModal .modal-content select {
+        background: #fff;
+        color: #000;
+        border: 1px solid var(--light-border);
     }
 
     .modal.active {
@@ -195,8 +299,9 @@
             </div>
             <div class="plan-actions">
                 <button class="btn btn-primary" onclick="openGenerateModal()">Generate New Plan</button>
+                <a href="{{ url_for('self_workout') }}" class="btn btn-secondary">Self Workout</a>
                 {% if active_plan %}
-                <a href="{{ url_for('progress') }}" class="btn btn-secondary">Track Progress</a>
+                <a href="{{ url_for('analytics') }}" class="btn btn-secondary">Track Progress</a>
                 {% endif %}
             </div>
         </div>
@@ -215,28 +320,38 @@
                         <p style="margin: 0; font-size: 0.9rem; opacity: 0.9;">{% if user.fitness_level %}{{ user.fitness_level|capitalize }} Level{% endif %}</p>
                     </div>
 
+                    <div class="cards-container">
                     {% for exercise in workout_data.exercises %}
-                        <div class="exercise-card">
+                        <div class="exercise-card" id="exercise-{{ exercise.name|replace(' ', '-')|lower }}">
                             <div class="exercise-name">{{ exercise.name }}</div>
                             <div class="exercise-details">
                                 <div class="detail-item">
-                                    <div class="detail-label">Sets</div>
+                                    <div class="detail-label">🏋️ Sets</div>
                                     <div class="detail-value">{{ exercise.sets }}</div>
                                 </div>
                                 <div class="detail-item">
-                                    <div class="detail-label">Reps</div>
+                                    <div class="detail-label">🔁 Reps</div>
                                     <div class="detail-value">{{ exercise.reps }}</div>
                                 </div>
                                 <div class="detail-item">
-                                    <div class="detail-label">Difficulty</div>
+                                    <div class="detail-label">⚙️ Difficulty</div>
                                     <div class="detail-value">{{ exercise.difficulty }}</div>
                                 </div>
                             </div>
                             <div class="exercise-video">
                                 <iframe src="https://www.youtube.com/embed/{{ exercise.youtube }}" allowfullscreen></iframe>
                             </div>
+                            <div class="exercise-actions">
+                                <button class="exercise-btn exercise-btn-complete" onclick="markExerciseComplete(this, '{{ exercise.name }}', '{{ day }}')">
+                                    ✓ Mark Complete
+                                </button>
+                                <button class="exercise-btn exercise-btn-video" onclick="openVideoModal('{{ exercise.name }}', 'https://www.youtube.com/embed/{{ exercise.youtube }}')">
+                                    📹 Watch Video
+                                </button>
+                            </div>
                         </div>
                     {% endfor %}
+                    </div>
                 </div>
             {% endfor %}
         {% else %}
@@ -318,6 +433,34 @@ function closeGenerateModal() {
     document.getElementById('generateModal').classList.remove('active');
 }
 
+function markExerciseComplete(button, exerciseName, day) {
+    button.classList.toggle('done');
+    const card = button.closest('.exercise-card');
+    card.classList.toggle('completed');
+    
+    const newText = button.classList.contains('done') ? '✓ Completed' : '✓ Mark Complete';
+    button.textContent = newText;
+    
+    // Log to localStorage
+    const completedKey = `fitfuel_workout_completed_${day}`;
+    let completed = JSON.parse(localStorage.getItem(completedKey) || '[]');
+    
+    if (button.classList.contains('done')) {
+        if (!completed.includes(exerciseName)) {
+            completed.push(exerciseName);
+        }
+    } else {
+        completed = completed.filter(e => e !== exerciseName);
+    }
+    
+    localStorage.setItem(completedKey, JSON.stringify(completed));
+}
+
+function openVideoModal(exerciseName, videoUrl) {
+    // Could implement a modal, but embed already visible
+    console.log('Video: ', exerciseName, videoUrl);
+}
+
 document.getElementById('generateForm').addEventListener('submit', async function(e) {
     e.preventDefault();
     
@@ -353,6 +496,27 @@ document.getElementById('generateModal').addEventListener('click', function(e) {
     if (e.target === this) {
         closeGenerateModal();
     }
+});
+
+// Load completed exercises on page load
+window.addEventListener('load', function() {
+    const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    days.forEach(day => {
+        const completedKey = `fitfuel_workout_completed_${day}`;
+        const completed = JSON.parse(localStorage.getItem(completedKey) || '[]');
+        
+        completed.forEach(exerciseName => {
+            const card = document.getElementById('exercise-' + exerciseName.replace(/ /g, '-').toLowerCase());
+            if (card) {
+                const button = card.querySelector('.exercise-btn-complete');
+                if (button) {
+                    button.classList.add('done');
+                    button.textContent = '✓ Completed';
+                    card.classList.add('completed');
+                }
+            }
+        });
+    });
 });
 </script>
 {% endblock %}

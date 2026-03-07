@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personalized Diet System Test</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Poppins', sans-serif; background: #f5f5f5; padding: 2rem; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        h1 { color: #333; margin-bottom: 2rem; }
+        .test-section { background: white; padding: 1.5rem; border-radius: 10px; margin-bottom: 2rem; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .test-section h2 { color: #10b981; margin-bottom: 1rem; font-size: 1.3rem; }
+        .test-item { padding: 1rem; background: #f9f9f9; border-left: 4px solid #10b981; margin-bottom: 0.5rem; border-radius: 4px; }
+        .test-item strong { color: #333; }
+        .test-item .value { color: #10b981; font-weight: bold; }
+        button { padding: 0.75rem 1.5rem; margin: 0.5rem 0.25rem 0; background: #10b981; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; }
+        button:hover { background: #059669; }
+        .user-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin-top: 1rem; }
+        .user-card { background: #fafafa; padding: 1rem; border-radius: 8px; border: 2px solid #e5e5e5; }
+        .user-card h3 { color: #333; margin-bottom: 0.5rem; }
+        .user-card p { font-size: 0.9rem; color: #666; margin-bottom: 0.25rem; }
+        .user-card .diet-items { background: white; padding: 0.5rem; border-radius: 4px; margin-top: 0.5rem; max-height: 150px; overflow-y: auto; font-size: 0.8rem; }
+        .success { color: #10b981; }
+        .error { color: #ef4444; }
+        .warning { color: #f97316; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🍽️ Personalized Diet System Test</h1>
+        
+        <div class="test-section">
+            <h2>System Status</h2>
+            <div class="test-item">
+                <strong>Personalized Diet System Loaded:</strong>
+                <span class="value" id="systemStatus">❌ Not Found</span>
+            </div>
+            <div class="test-item">
+                <strong>Current User ID:</strong>
+                <span class="value" id="userIdStatus">—</span>
+            </div>
+            <div class="test-item">
+                <strong>Current Variant:</strong>
+                <span class="value" id="variantStatus">—</span>
+            </div>
+            <div class="test-item">
+                <strong>Total Variants Available:</strong>
+                <span class="value">10 Variants</span>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h2>Diet Generation Test</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-bottom: 1rem;">
+                <div>
+                    <label>BMI:</label>
+                    <input type="number" id="testBMI" value="24.5" step="0.1" style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;">
+                </div>
+                <div>
+                    <label>Weight (kg):</label>
+                    <input type="number" id="testWeight" value="70" step="0.1" style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;">
+                </div>
+            </div>
+            <button onclick="testDietGeneration()">Generate Diet Plan</button>
+            <button onclick="testNextVariant()">Test Next Variant</button>
+            <button onclick="testAllVariants()">Generate All 10 Variants</button>
+        </div>
+
+        <div class="test-section">
+            <h2>Generated Plan Details</h2>
+            <div id="planDetails" style="font-size: 0.9rem; color: #666;">
+                <p>Generate a plan to see details...</p>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h2>Multiple User Test (Variant Cycling)</h2>
+            <p style="margin-bottom: 1rem; color: #666;">Simulates 10 unique users with different variants</p>
+            <div class="user-grid" id="userGrid">
+                <!-- Will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h2>BMI Color Styling Test</h2>
+            <div id="bmiStyleTest" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;">
+                <!-- Will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script src="js/personalized-diet-system.js"></script>
+    <script>
+        // Test initialization
+        function initTest() {
+            if (typeof personalizedDietSystem !== 'undefined') {
+                document.getElementById('systemStatus').innerHTML = '<span class="success">✅ Loaded</span>';
+                document.getElementById('userIdStatus').innerHTML = personalizedDietSystem.userId;
+                document.getElementById('variantStatus').innerHTML = personalizedDietSystem.getCurrentVariant() + 1;
+            } else {
+                document.getElementById('systemStatus').innerHTML = '<span class="error">❌ Failed to load</span>';
+            }
+        }
+
+        // Test diet generation
+        function testDietGeneration() {
+            if (typeof personalizedDietSystem === 'undefined') {
+                alert('PersonalizedDietSystem not loaded');
+                return;
+            }
+
+            const bmi = parseFloat(document.getElementById('testBMI').value);
+            const weight = parseFloat(document.getElementById('testWeight').value);
+
+            if (isNaN(bmi) || isNaN(weight)) {
+                alert('Please enter valid BMI and weight');
+                return;
+            }
+
+            try {
+                const plan = personalizedDietSystem.generatePersonalizedDiet(bmi, weight, 'both', []);
+                const bmiStyle = personalizedDietSystem.getBMIStyle(bmi);
+                
+                let details = `
+                    <div class="test-item">
+                        <strong>BMI:</strong> <span class="value">${bmi}</span>
+                    </div>
+                    <div class="test-item">
+                        <strong>BMI Category:</strong> <span class="value">${bmiStyle.label}</span>
+                    </div>
+                    <div class="test-item">
+                        <strong>Variant:</strong> <span class="value">${plan.variant + 1}/10</span>
+                    </div>
+                    <div class="test-item">
+                        <strong>Calorie Target:</strong> <span class="value">${plan.calorieTarget} kcal</span>
+                    </div>
+                    <div class="test-item">
+                        <strong>User ID:</strong> <span class="value">${plan.userId}</span>
+                    </div>
+                `;
+
+                // Show sample meals
+                details += '<div class="test-item"><strong>Sample Meals (Monday):</strong><br>';
+                for (let mealType of ['breakfast', 'lunch', 'snack', 'dinner']) {
+                    const meal = plan.plan['Monday'][mealType];
+                    details += `• ${mealType}: ${meal.meal} (${meal.calories} kcal)<br>`;
+                }
+                details += '</div>';
+
+                document.getElementById('planDetails').innerHTML = details;
+            } catch (e) {
+                document.getElementById('planDetails').innerHTML = `<span class="error">Error: ${e.message}</span>`;
+            }
+        }
+
+        // Test next variant
+        function testNextVariant() {
+            if (typeof personalizedDietSystem === 'undefined') return;
+
+            const bmi = parseFloat(document.getElementById('testBMI').value);
+            const currentBefore = personalizedDietSystem.getCurrentVariant();
+            const nextVar = personalizedDietSystem.getNextVariant();
+            const plan = personalizedDietSystem.generatePersonalizedDiet(bmi, 70, 'both', []);
+
+            alert(`Variant changed: ${currentBefore + 1} → ${plan.variant + 1}`);
+            testDietGeneration();
+        }
+
+        // Test all variants
+        function testAllVariants() {
+            if (typeof personalizedDietSystem === 'undefined') return;
+
+            let html = '';
+            for (let i = 0; i < 10; i++) {
+                const plan = personalizedDietSystem.generatePersonalizedDiet(24.5, 70, 'both', []);
+                const firstMeal = plan.plan['Monday']['breakfast'].meal;
+                const secondMeal = plan.plan['Monday']['lunch'].meal;
+
+                html += `
+                    <div class="user-card">
+                        <h3>User ${i + 1} (Variant ${plan.variant + 1})</h3>
+                        <p><strong>Foods:</strong></p>
+                        <div class="diet-items">
+                            <div>• Breakfast: ${firstMeal}</div>
+                            <div>• Lunch: ${secondMeal}</div>
+                        </div>
+                    </div>
+                `;
+
+                // Move to next variant for next iteration
+                personalizedDietSystem.getNextVariant();
+            }
+
+            document.getElementById('userGrid').innerHTML = html;
+        }
+
+        // Test BMI styling
+        function testBMIStyles() {
+            const bmiTests = [
+                { bmi: 17, label: 'Underweight' },
+                { bmi: 22, label: 'Normal' },
+                { bmi: 27, label: 'Overweight' },
+                { bmi: 32, label: 'Obese' }
+            ];
+
+            let html = '';
+            for (let test of bmiTests) {
+                const style = personalizedDietSystem.getBMIStyle(test.bmi);
+                html += `
+                    <div style="padding: 1rem; border-radius: 8px; background: white; border-left: 4px solid ${style.color};">
+                        <div style="color: ${style.color}; font-weight: bold; font-size: 1.2rem;">
+                            ${style.icon} ${test.bmi}
+                        </div>
+                        <div style="color: ${style.color}; font-weight: bold;">
+                            ${style.label}
+                        </div>
+                    </div>
+                `;
+            }
+
+            document.getElementById('bmiStyleTest').innerHTML = html;
+        }
+
+        // Run tests on load
+        window.addEventListener('load', function() {
+            initTest();
+            setTimeout(() => {
+                testBMIStyles();
+            }, 500);
+        });
+    </script>
+</body>
+</html>

@@ -83,6 +83,111 @@
         font-size: 3rem;
         margin-bottom: 1rem;
     }
+
+    /* Progress day states */
+    .day-item { display:flex; align-items:center; gap:0.75rem; padding:0.5rem 0; border-bottom:1px solid var(--light-border); }
+    .day-label { flex:1; }
+    .day-indicator { width:14px; height:14px; border-radius:50%; display:inline-block; }
+    .day-locked { opacity:0.5; cursor:not-allowed; }
+    .day-completed .day-indicator { background: var(--success-color); }
+    .day-active { background: linear-gradient(90deg,var(--primary-color),var(--secondary-color)); color:#fff; border-radius:6px; padding:6px 8px; }
+    .day-locked .day-indicator { background:#ccc; }
+    .day-completed { color:var(--light-text); }
+    .day-animate { transition: all 0.35s ease; }
+
+    /* Motivation */
+    .motivation { 
+        margin-bottom: 2rem; 
+        padding: 2rem 1.5rem; 
+        border-radius: 12px; 
+        background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 50%, #bfdbfe 100%);
+        box-shadow: 0 8px 32px rgba(59, 130, 246, 0.15);
+        display: flex; 
+        align-items: center; 
+        gap: 1.5rem;
+        border: 2px solid rgba(59, 130, 246, 0.2);
+        animation: slideUp 0.6s ease-out;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .motivation::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -25%;
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(circle, rgba(59, 130, 246, 0.1), transparent);
+        border-radius: 50%;
+        animation: float 6s ease-in-out infinite;
+    }
+
+    .motivation-icon {
+        font-size: 2.5rem;
+        animation: pulse 2s ease-in-out infinite;
+        position: relative;
+        z-index: 1;
+    }
+
+    .motivation-content {
+        flex: 1;
+        position: relative;
+        z-index: 1;
+    }
+
+    .motivation-label {
+        font-size: 0.85rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--primary-color);
+        margin-bottom: 0.5rem;
+    }
+
+    .motivation-text { 
+        font-size: 1.3rem; 
+        font-weight: 700; 
+        opacity: 0; 
+        transform: translateY(10px); 
+        transition: all 450ms ease; 
+        color: #1e293b;
+        line-height: 1.5;
+    }
+
+    .motivation-text.show { 
+        opacity: 1; 
+        transform: translateY(0); 
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes pulse {
+        0%, 100% {
+            transform: scale(1);
+        }
+        50% {
+            transform: scale(1.1);
+        }
+    }
+
+    @keyframes float {
+        0%, 100% {
+            transform: translate(0, 0);
+        }
+        50% {
+            transform: translate(20px, -20px);
+        }
+    }
 </style>
 
 <div class="progress-container">
@@ -90,6 +195,14 @@
         <div class="progress-header">
             <h2>Track Your Progress 📊</h2>
             <p style="color: var(--light-text); margin-bottom: 0;">Monitor your diet and workout completion</p>
+        </div>
+
+        <div class="motivation" id="motivationBox">
+            <div class="motivation-icon">💪</div>
+            <div class="motivation-content">
+                <div class="motivation-label">🌟 Thought of the Day</div>
+                <div class="motivation-text" id="motivationText">Keep going — you got this!</div>
+            </div>
         </div>
 
         {% if diet_plans %}
@@ -173,61 +286,211 @@
 </div>
 
 <script>
-async function updateProgress(checkbox) {
+// Frontend-only progress handling using LocalStorage
+const PROGRESS_KEY = 'fitfuel_progress_v1';
+const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+
+function loadProgressStore(){
+    try { return JSON.parse(localStorage.getItem(PROGRESS_KEY) || '{}'); } catch(e){ return {}; }
+}
+
+function saveProgressStore(store){ localStorage.setItem(PROGRESS_KEY, JSON.stringify(store)); }
+
+function getWeekStartISO(date){ // Monday as week start
+    const d = new Date(date);
+    const day = (d.getDay()+6)%7; // 0=Mon
+    d.setDate(d.getDate()-day);
+    d.setHours(0,0,0,0);
+    return d.toISOString().slice(0,10);
+}
+
+function dayIndex(dayName){ return DAYS.indexOf(dayName); }
+
+function todayIndex(){ const d = new Date(); const idx = (d.getDay()+6)%7; return idx; }
+
+function ensurePlanProgress(planType, planId){
+    const store = loadProgressStore();
+    if (!store[planType]) store[planType] = {};
+    if (!store[planType][planId]){
+        store[planType][planId] = { weekStart: getWeekStartISO(new Date()), completed: {} };
+        saveProgressStore(store);
+    }
+    return store[planType][planId];
+}
+
+function updateProgress(checkbox){
     const planType = checkbox.dataset.planType;
     const planId = checkbox.dataset.planId;
     const day = checkbox.dataset.day;
-    const completed = checkbox.checked;
-    
-    try {
-        const response = await fetch('{{ url_for("mark_progress") }}', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                plan_type: planType,
-                plan_id: planId,
-                day: day,
-                completed: completed
-            })
-        });
-        
-        const data = await response.json();
-        
-        if (data.success) {
-            updateProgressBar(planType, planId);
-        }
-    } catch (error) {
-        console.error('Error:', error);
+    const store = loadProgressStore();
+    const plan = ensurePlanProgress(planType, planId);
+    plan.completed = plan.completed || {};
+    // only allow marking the active day (safety)
+    const tIdx = todayIndex();
+    const idx = dayIndex(day);
+    if (idx !== tIdx) {
+        // ignore toggles on non-active days
+        renderPlanDays(planType, planId);
+        return;
+    }
+    plan.completed[day] = checkbox.checked ? true : false;
+    // save
+    if (!store[planType]) store[planType] = {};
+    store[planType][planId] = plan;
+    saveProgressStore(store);
+    renderPlanDays(planType, planId);
+    updateProgressBar(planType, planId);
+}
+
+function updateProgressBar(planType, planId){
+    const checkboxes = document.querySelectorAll(`input[data-plan-type="${planType}"][data-plan-id="${planId}"]`);
+    const total = checkboxes.length;
+    // count completed including auto-marked past days
+    let completed = 0;
+    const tIdx = todayIndex();
+    checkboxes.forEach(cb=>{
+        const idx = dayIndex(cb.dataset.day);
+        if (idx < tIdx) completed++;
+        else if (idx === tIdx && cb.checked) completed++;
+    });
+    const percent = Math.round((completed/total)*100);
+    const percentEl = document.getElementById(`${planType}-${planId}-percent`);
+    const fillEl = document.getElementById(`${planType}-${planId}-fill`);
+    if (percentEl) percentEl.textContent = percent + '%';
+    if (fillEl) fillEl.style.width = percent + '%';
+
+    // If all days completed, advance weekStart for this plan
+    if (completed === total){
+        const store = loadProgressStore();
+        const plan = ensurePlanProgress(planType, planId);
+        // advance weekStart by 7 days
+        const ws = new Date(plan.weekStart + 'T00:00:00');
+        ws.setDate(ws.getDate()+7);
+        plan.weekStart = getWeekStartISO(ws);
+        plan.completed = {}; // reset for new week
+        store[planType] = store[planType] || {};
+        store[planType][planId] = plan;
+        saveProgressStore(store);
+        // re-render
+        renderPlanDays(planType, planId);
     }
 }
 
-function updateProgressBar(planType, planId) {
-    const checkboxes = document.querySelectorAll(`input[data-plan-type="${planType}"][data-plan-id="${planId}"]`);
-    const total = checkboxes.length;
-    const checked = Array.from(checkboxes).filter(cb => cb.checked).length;
-    const percent = Math.round((checked / total) * 100);
-    
-    document.getElementById(`${planType}-${planId}-percent`).textContent = percent + '%';
-    document.getElementById(`${planType}-${planId}-fill`).style.width = percent + '%';
+function renderPlanDays(planType, planId){
+    const plan = ensurePlanProgress(planType, planId);
+    const weekStart = new Date(plan.weekStart + 'T00:00:00');
+    const tIdx = todayIndex();
+    const store = loadProgressStore();
+    const completed = (plan.completed) ? plan.completed : {};
+
+    document.querySelectorAll(`input[data-plan-type="${planType}"][data-plan-id="${planId}"]`).forEach(cb=>{
+        const day = cb.dataset.day;
+        const idx = dayIndex(day);
+        const wrapper = cb.closest('div');
+        // clear classes
+        if (wrapper) wrapper.classList.remove('day-completed','day-locked');
+        cb.disabled = false;
+        cb.checked = false;
+
+        if (idx < tIdx){
+            // past days - mark completed
+            if (wrapper) wrapper.classList.add('day-completed');
+            cb.checked = true;
+            cb.disabled = true;
+        } else if (idx === tIdx){
+            // current day - active
+            cb.disabled = false;
+            // check stored
+            if (completed[day]) cb.checked = true;
+            if (wrapper){ wrapper.classList.add('day-active'); }
+        } else {
+            // future days - locked
+            if (wrapper) wrapper.classList.add('day-locked');
+            cb.disabled = true;
+            cb.checked = false;
+        }
+    });
 }
 
-// Initialize progress bars on load
-window.addEventListener('load', function() {
-    {% if diet_plans %}
-    const dietPlans = {{ diet_plans | map(attribute='id') | list | tojson }};
-    dietPlans.forEach(planId => {
-        updateProgressBar('diet', planId);
+function initProgressUI(){
+    // render for all plans present
+    const dietPlans = {{ diet_plans | map(attribute='id') | list | tojson }} || [];
+    const workoutPlans = {{ workout_plans | map(attribute='id') | list | tojson }} || [];
+    dietPlans.forEach(id=>{ renderPlanDays('diet', String(id)); updateProgressBar('diet', String(id)); });
+    workoutPlans.forEach(id=>{ renderPlanDays('workout', String(id)); updateProgressBar('workout', String(id)); });
+}
+
+// Motivation texts and behavior
+const MOTIVATIONS = {
+    generic: [
+        "Keep going — you got this! 🚀",
+        "Small steps every day add up. 📈",
+        "Consistency beats intensity. 💪",
+        "You're closer than yesterday! ⬆️",
+        "Progress over perfection. ✨",
+        "Every workout counts! 🏋️",
+        "Transform your body, upgrade your life! 🔥",
+        "Your future self will thank you! 🙏",
+        "Stronger than yesterday! 💯"
+    ],
+    beginner: [
+        "Great start — build the habit! 🌱",
+        "Start small, stay consistent. 🎯",
+        "Celebrate today's effort. 🎉",
+        "Every rep brings you closer to your goal! 🎪",
+        "Building a better you, one day at a time! 🏗️"
+    ],
+    consistent: [
+        "Nice work — keep the streak! 🔥",
+        "You're building momentum — don't stop now! ⚡",
+        "Consistency is your superpower. 💎",
+        "You're unstoppable! 🚀",
+        "Your dedication is inspiring! ⭐"
+    ],
+    advanced: [
+        "Amazing progress — push your limits! 🎯",
+        "You're performing at a high level — maintain recovery. 👑",
+        "High achiever — set new goals! 🏆",
+        "Elite dedication! 💪",
+        "You're crushing it! 🌟"
+    ]
+};
+
+function computeUserLevel(){
+    // Simple heuristic: fraction of days completed across all plans
+    const store = loadProgressStore();
+    let total=0, done=0;
+    ['diet','workout'].forEach(type=>{
+        const maps = store[type]||{};
+        Object.values(maps).forEach(p=>{
+            total += 7;
+            if (p.completed) done += Object.keys(p.completed).filter(d=>p.completed[d]).length;
+        });
     });
-    {% endif %}
-    
-    {% if workout_plans %}
-    const workoutPlans = {{ workout_plans | map(attribute='id') | list | tojson }};
-    workoutPlans.forEach(planId => {
-        updateProgressBar('workout', planId);
+    if (total === 0) return 'beginner';
+    const frac = done / total;
+    if (frac < 0.33) return 'beginner';
+    if (frac < 0.75) return 'consistent';
+    return 'advanced';
+}
+
+function pickMotivation(){
+    const level = computeUserLevel();
+    const pool = MOTIVATIONS[level] && MOTIVATIONS[level].length ? MOTIVATIONS[level] : MOTIVATIONS.generic;
+    const txt = pool[Math.floor(Math.random()*pool.length)];
+    const el = document.getElementById('motivationText');
+    el.textContent = txt;
+    setTimeout(()=> el.classList.add('show'), 50);
+}
+
+window.addEventListener('load', function(){
+    // wire checkboxes to client-side updateProgress
+    document.querySelectorAll('.day-progress-checkbox').forEach(cb=>{
+        cb.removeAttribute('onchange');
+        cb.addEventListener('change', function(){ updateProgress(this); });
     });
-    {% endif %}
+    initProgressUI();
+    pickMotivation();
 });
 </script>
 {% endblock %}

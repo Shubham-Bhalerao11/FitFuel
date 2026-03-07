@@ -55,6 +55,58 @@
 
 /* ==================== ANIMATIONS ==================== */
 
+/* ====== Accessibility / Contrast Helpers ====== */
+body {
+    color: var(--text-dark);
+}
+
+/* inherit color by default to avoid mismatches */
+body, body * {
+    color: inherit;
+}
+
+/* high-contrast settings for dark backgrounds or colored panels */
+/* high-contrast settings for dark backgrounds or colored panels */
+.bg-dark,
+.card-dark,
+.card-gradient,
+[class*="bg-gradient"],
+[class*="gradient"],
+[class*="dark"],
+.navbar,
+.footer,
+.modal,
+.toast {
+    color: var(--white) !important;
+}
+
+/* utility class to mark white-on-dark manually */
+.dark-text-white {
+    color: var(--white) !important;
+}
+
+/* utility class to mark white-on-dark manually */
+.dark-text-white {
+    color: var(--white) !important;
+}
+
+/* links follow surrounding text color */
+a, a * {
+    color: inherit;
+}
+
+/* buttons in this theme use primary accent colors, force white text */
+.btn-primary,
+.btn-secondary,
+.btn-success,
+.btn-danger,
+.btn-warning,
+.btn-info {
+    color: var(--white) !important;
+}
+
+/* end accessibility helpers */
+
 @keyframes fadeIn {
     from {
         opacity: 0;
@@ -218,11 +270,12 @@ html {
 }
 
 body {
-    font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-family: 'Inter', 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     background-color: var(--light-bg);
     color: var(--text-dark);
-    line-height: 1.6;
+    line-height: 1.7;
     font-weight: 400;
+    letter-spacing: 0.3px;
 }
 
 a {
@@ -239,6 +292,105 @@ button, [type="button"], [type="submit"], [type="reset"] {
     cursor: pointer;
     font-family: 'Poppins', sans-serif;
     transition: var(--transition-fast);
+}
+
+/* ==================== TYPOGRAPHY ENHANCEMENT ==================== */
+
+h1, h2, h3, h4, h5, h6 {
+    color: var(--text-dark);
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 1rem;
+    font-family: 'Poppins', sans-serif;
+    letter-spacing: -0.5px;
+}
+
+h1 { 
+    font-size: 2.8rem; 
+    font-weight: 800;
+    letter-spacing: -1px;
+    line-height: 1.2;
+}
+
+h2 { 
+    font-size: 2.2rem; 
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    line-height: 1.25;
+}
+
+h3 { 
+    font-size: 1.7rem; 
+    font-weight: 700;
+    letter-spacing: -0.3px;
+}
+
+h4 { 
+    font-size: 1.35rem; 
+    font-weight: 600;
+    letter-spacing: 0px;
+}
+
+h5 { 
+    font-size: 1.15rem; 
+    font-weight: 600;
+    letter-spacing: 0.2px;
+}
+
+h6 { 
+    font-size: 1rem; 
+    font-weight: 600;
+    letter-spacing: 0.2px;
+}
+
+p {
+    color: var(--text-light);
+    margin-bottom: 1.2rem;
+    font-weight: 400;
+    line-height: 1.8;
+    letter-spacing: 0.3px;
+}
+
+p.large {
+    font-size: 1.1rem;
+    line-height: 1.85;
+}
+
+p.small {
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+
+small {
+    color: var(--text-dark);
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.2px;
+}
+
+strong, .font-bold {
+    font-weight: 700;
+    color: var(--text-dark);
+    letter-spacing: 0.2px;
+}
+
+/* Code and technical text */
+code {
+    font-family: 'Courier New', monospace;
+    background: rgba(59, 130, 246, 0.1);
+    padding: 0.2rem 0.6rem;
+    border-radius: 0.3rem;
+    font-size: 0.9rem;
+    color: #1e40af;
+}
+
+pre {
+    background: #f1f5f9;
+    padding: 1.5rem;
+    border-radius: 0.75rem;
+    overflow-x: auto;
+    font-family: 'Courier New', monospace;
+    line-height: 1.5;
 }
 
 /* ==================== ANIMATION UTILITY CLASSES ==================== */
@@ -285,39 +437,6 @@ button, [type="button"], [type="submit"], [type="reset"] {
 
 .swing {
     animation: swing 0.6s ease-in-out;
-}
-
-/* ==================== HEADER & NAVIGATION ANIMATIONS ==================== */
-
-h1, h2, h3, h4, h5, h6 {
-    color: var(--text-dark);
-    font-weight: 700;
-    line-height: 1.2;
-    margin-bottom: 0.75rem;
-}
-
-h1 { font-size: 2.5rem; }
-h2 { font-size: 2rem; }
-h3 { font-size: 1.5rem; }
-h4 { font-size: 1.25rem; }
-h5 { font-size: 1.1rem; }
-h6 { font-size: 1rem; }
-
-p {
-    color: var(--text-light);
-    margin-bottom: 1rem;
-    font-weight: 500;
-}
-
-small {
-    color: var(--text-dark);
-    font-size: 0.875rem;
-    font-weight: 500;
-}
-
-strong, .font-bold {
-    font-weight: 700;
-    color: var(--text-dark);
 }
 
 /* ==================== HEADER & NAVIGATION ==================== */

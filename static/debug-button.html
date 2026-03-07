@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>FitFuel Direct Button Debug</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            max-width: 1000px; 
+            margin: 0 auto; 
+            padding: 20px; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+        }
+        .container {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        h1 { color: #667eea; margin-top: 0; }
+        h2 { color: #764ba2; border-bottom: 2px solid #667eea; padding-bottom: 10px; }
+        .section { margin: 25px 0; }
+        .console {
+            background: #1e1e1e;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            max-height: 300px;
+            overflow-y: auto;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+        button {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: transform 0.2s;
+            margin: 5px;
+        }
+        button:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4); }
+        .status-box {
+            padding: 12px;
+            border-radius: 6px;
+            margin: 10px 0;
+            border-left: 4px solid;
+        }
+        .status-pass { background: #d4edda; border-left-color: #28a745; color: #155724; }
+        .status-fail { background: #f8d7da; border-left-color: #dc3545; color: #721c24; }
+        .status-info { background: #d1ecf1; border-left-color: #17a2b8; color: #0c5460; }
+        input, select {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin: 5px 0;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        label {
+            display: block;
+            font-weight: bold;
+            margin: 10px 0 5px 0;
+            color: #333;
+        }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 15px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🍽️ FitFuel Button Debug Suite</h1>
+        
+        <div class="section">
+            <h2>📊 Module Status</h2>
+            <div id="moduleStatus"></div>
+        </div>
+
+        <div class="section">
+            <h2>🧪 Direct Button Simulation</h2>
+            <p>Testing what happens when you click the "Generate New Plan" button...</p>
+            <div class="grid">
+                <div>
+                    <label>BMI (from filter panel):</label>
+                    <input type="number" id="bmiInput" placeholder="e.g., 23" value="23" step="0.1">
+                </div>
+                <div>
+                    <label>Weight (from filter panel):</label>
+                    <input type="number" id="weightInput" placeholder="e.g., 70" value="70" step="0.1">
+                </div>
+                <div>
+                    <label>Dietary Preference:</label>
+                    <select id="dietaryPreference">
+                        <option value="both">Both (Veg & Non-Veg)</option>
+                        <option value="veg">Vegetarian</option>
+                        <option value="non-veg">Non-Vegetarian</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Goal:</label>
+                    <select id="genGoal">
+                        <option value="maintain">Maintain Weight</option>
+                        <option value="loss">Weight Loss</option>
+                        <option value="gain">Weight Gain</option>
+                    </select>
+                </div>
+            </div>
+
+            <button onclick="simulateButtonClick()">📤 Simulate Button Click (quickGenerate)</button>
+            <button onclick="simulateFormSubmit()">📋 Simulate Form Submit (handleGeneratePlan)</button>
+            <button onclick="clearConsoleLog()">🧹 Clear Console</button>
+
+            <div id="clickResult" style="margin-top: 15px;"></div>
+        </div>
+
+        <div class="section">
+            <h2>📝 Console Output</h2>
+            <div class="console" id="consoleLog"></div>
+        </div>
+
+        <div class="section">
+            <h2>📦 Generated Plan Preview</h2>
+            <pre id="planPreview" style="background: #f5f5f5; padding: 15px; border-radius: 6px; overflow-x: auto; max-height: 200px; font-size: 11px;">No plan generated yet</pre>
+        </div>
+    </div>
+
+    <!-- Load the exact same JS files as diet_plan.html -->
+    <script src="/static/js/food-database.js"></script>
+    <script src="/static/js/diet-generator.js"></script>
+    <script src="/static/js/workout-generator.js"></script>
+    
+    <script>
+        // Console capture
+        const consoleLogs = [];
+        const originalLog = console.log;
+        const originalError = console.error;
+
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            const message = args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ');
+            consoleLogs.push(`[LOG] ${message}`);
+            updateConsoleDisplay();
+        };
+
+        console.error = function(...args) {
+            originalError.apply(console, args);
+            const message = args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ');
+            consoleLogs.push(`[ERROR] ${message}`);
+            updateConsoleDisplay();
+        };
+
+        function updateConsoleDisplay() {
+            document.getElementById('consoleLog').innerHTML = consoleLogs.map(log => {
+                const isError = log.startsWith('[ERROR]');
+                return `<div style="color: ${isError ? '#ff6b6b' : '#00ff00'}">${escapeHtml(log)}</div>`;
+            }).join('');
+            document.getElementById('consoleLog').scrollTop = document.getElementById('consoleLog').scrollHeight;
+        }
+
+        function escapeHtml(unsafe) {
+            return unsafe
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function clearConsoleLog() {
+            consoleLogs.length = 0;
+            updateConsoleDisplay();
+        }
+
+        // Initialize
+        window.addEventListener('load', () => {
+            checkModules();
+            console.log('Test page loaded and ready');
+        });
+
+        function checkModules() {
+            let html = '';
+            
+            if (typeof FOOD_DATABASE !== 'undefined' && FOOD_DATABASE.length > 0) {
+                html += `<div class="status-box status-pass">✓ FOOD_DATABASE: ${FOOD_DATABASE.length} items loaded</div>`;
+            } else {
+                html += `<div class="status-box status-fail">✗ FOOD_DATABASE not found</div>`;
+            }
+
+            if (typeof DietPlanGenerator !== 'undefined') {
+                html += `<div class="status-box status-pass">✓ DietPlanGenerator class available</div>`;
+            } else {
+                html += `<div class="status-box status-fail">✗ DietPlanGenerator class not found</div>`;
+            }
+
+            if (typeof dietGenerator !== 'undefined') {
+                html += `<div class="status-box status-pass">✓ dietGenerator instance created</div>`;
+            } else {
+                html += `<div class="status-box status-fail">✗ dietGenerator instance not created</div>`;
+            }
+
+            if (typeof workoutGenerator !== 'undefined') {
+                html += `<div class="status-box status-pass">✓ workoutGenerator available</div>`;
+            } else {
+                html += `<div class="status-box status-fail">✗ workoutGenerator not available</div>`;
+            }
+
+            document.getElementById('moduleStatus').innerHTML = html;
+        }
+
+        // Simulated functions from diet_plan.html
+        let currentPlan = null;
+
+        function showLoading(show, text) {
+            console.log(`[showLoading] ${show ? 'Showing' : 'Hiding'}: ${text}`);
+        }
+
+        function showNotification(message, type = 'success') {
+            console.log(`[showNotification] ${type.toUpperCase()}: ${message}`);
+            const result = document.getElementById('clickResult');
+            const resultClass = type === 'error' ? 'status-fail' : (type === 'success' ? 'status-pass' : 'status-info');
+            result.innerHTML += `<div class="status-box ${resultClass}">${message}</div>`;
+        }
+
+        function savePlan(plan) {
+            console.log('[savePlan] Saving plan to localStorage');
+            localStorage.setItem('fitfuel_current_plan', JSON.stringify(plan));
+        }
+
+        function renderPlan() {
+            console.log('[renderPlan] Rendering plan...');
+            if (currentPlan && currentPlan.plan) {
+                const dayCount = Object.keys(currentPlan.plan).length;
+                console.log(`[renderPlan] Plan has ${dayCount} days`);
+            }
+        }
+
+        function renderWorkoutPlan(plan) {
+            console.log('[renderWorkoutPlan] Workout plan rendered');
+        }
+
+        // Main quickGenerate function (copied from diet_plan.html)
+        function quickGenerate() {
+            try {
+                console.log('[quickGenerate] Starting...');
+                
+                // Get values from both filter panel and generate modal
+                let bmi = parseFloat(document.getElementById('bmiInput')?.value);
+                let weight = parseFloat(document.getElementById('weightInput')?.value);
+                
+                console.log('[quickGenerate] BMI:', bmi, 'Weight:', weight);
+                
+                // If no values, show error
+                if (!bmi || !weight || isNaN(bmi) || isNaN(weight)) {
+                    console.log('[quickGenerate] No BMI/weight found');
+                    showNotification('Please enter BMI and weight values', 'error');
+                    return;
+                }
+                
+                const dietPref = document.getElementById('dietaryPreference')?.value || 'both';
+                const goal = document.getElementById('genGoal')?.value || 'maintain';
+                
+                console.log('[quickGenerate] Params - Pref:', dietPref, 'Goal:', goal);
+                
+                showLoading(true, 'Generating new plan...');
+                
+                let userId = 'default';
+                try { const u = JSON.parse(localStorage.getItem('fitfuel_user') || '{}'); if (u && u.email) userId = u.email; } catch(e) {}
+                
+                // Clear histories
+                try { if (dietGenerator) dietGenerator.clearHistory(userId); console.log('[quickGenerate] Diet history cleared'); } catch (e) { console.error('Clear diet history error:', e); }
+                try { if (typeof workoutGenerator !== 'undefined' && workoutGenerator) workoutGenerator.clearHistory(userId); console.log('[quickGenerate] Workout history cleared'); } catch (e) { console.error('Clear workout history error:', e); }
+                
+                setTimeout(() => {
+                    try {
+                        console.log('[quickGenerate] Generating diet plan...');
+                        currentPlan = dietGenerator.generateSevenDayPlan(bmi, weight, dietPref, [], goal, userId);
+                        console.log('[quickGenerate] Diet plan generated:', currentPlan ? 'success' : 'null');
+                        
+                        if (!currentPlan) {
+                            throw new Error('Diet generator returned null');
+                        }
+                        
+                        savePlan(currentPlan);
+                        
+                        // Try to generate workout
+                        try {
+                            const level = 'beginner';
+                            const workoutPlan = window.workoutGenerator?.generateWeeklyWorkouts(level, bmi, goal, userId);
+                            if (workoutPlan) {
+                                localStorage.setItem('fitfuel_current_workout', JSON.stringify(workoutPlan));
+                                renderWorkoutPlan(workoutPlan);
+                                console.log('[quickGenerate] Workout generated');
+                            }
+                        } catch(e) { console.error('Workout generation error:', e); }
+                        
+                        renderPlan();
+                        console.log('[quickGenerate] Plan rendered');
+                        showLoading(false);
+                        showNotification('✓ New diet and workout plan generated!', 'success');
+                        
+                        // Show plan preview
+                        document.getElementById('planPreview').textContent = JSON.stringify(currentPlan, null, 2);
+                    } catch (err) {
+                        console.error('[quickGenerate] Generation error:', err);
+                        showLoading(false);
+                        showNotification('Error generating plan: ' + err.message, 'error');
+                    }
+                }, 250);
+            } catch (err) {
+                console.error('[quickGenerate] Outer error:', err);
+                showNotification('Error: ' + err.message, 'error');
+                showLoading(false);
+            }
+        }
+
+        function simulateButtonClick() {
+            document.getElementById('clickResult').innerHTML = '';
+            console.log('='.repeat(50));
+            console.log('SIMULATING BUTTON CLICK');
+            console.log('='.repeat(50));
+            quickGenerate();
+        }
+
+        function simulateFormSubmit() {
+            document.getElementById('clickResult').innerHTML = '';
+            console.log('='.repeat(50));
+            console.log('SIMULATING FORM SUBMIT');
+            console.log('='.repeat(50));
+            
+            // Create fake form event
+            const bmi = parseFloat(document.getElementById('bmiInput').value);
+            const weight = parseFloat(document.getElementById('weightInput').value);
+            
+            if (!bmi || !weight || isNaN(bmi) || isNaN(weight)) {
+                showNotification('Please enter BMI and weight', 'error');
+                return;
+            }
+            
+            const dietPref = document.getElementById('dietaryPreference').value;
+            const goal = document.getElementById('genGoal').value;
+            
+            console.log('[handleGeneratePlan] Form submitted - BMI:', bmi, 'Weight:', weight, 'Pref:', dietPref, 'Goal:', goal);
+            
+            showLoading(true, 'Generating from form...');
+            
+            let userId = 'default';
+            try { const u = JSON.parse(localStorage.getItem('fitfuel_user') || '{}'); if (u && u.email) userId = u.email; } catch(e) {}
+            
+            try { if (dietGenerator) dietGenerator.clearHistory(userId); } catch (e) {}
+            try { if (workoutGenerator) workoutGenerator.clearHistory(userId); } catch (e) {}
+            
+            setTimeout(() => {
+                try {
+                    currentPlan = dietGenerator.generateSevenDayPlan(bmi, weight, dietPref, [], goal, userId);
+                    savePlan(currentPlan);
+                    
+                    const level = 'beginner';
+                    const wp = window.workoutGenerator?.generateWeeklyWorkouts(level, bmi, goal, userId);
+                    if (wp) localStorage.setItem('fitfuel_current_workout', JSON.stringify(wp));
+                    
+                    renderPlan();
+                    showLoading(false);
+                    showNotification('✓ Plan generated from form!', 'success');
+                    document.getElementById('planPreview').textContent = JSON.stringify(currentPlan, null, 2);
+                    
+                    console.log('[handleGeneratePlan] Form generation complete');
+                } catch (err) {
+                    console.error('[handleGeneratePlan] Error:', err);
+                    showLoading(false);
+                    showNotification('Error: ' + err.message, 'error');
+                }
+            }, 250);
+        }
+    </script>
+</body>
+</html>

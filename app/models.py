@@ -18,6 +18,13 @@ class User(db.Model):
     gender = db.Column(db.String(20))
     health_conditions = db.Column(db.Text)  # comma-separated or JSON
     fitness_level = db.Column(db.String(20), default='beginner')  # beginner, intermediate, advanced
+
+    # habit tracking fields
+    habit_goal = db.Column(db.String(50))  # lose weight, gain muscle, maintain fitness
+    last_habit_date = db.Column(db.Date)    # date of last check-in
+    current_streak = db.Column(db.Integer, default=0)
+    habit_badges = db.Column(db.JSON, default=list)  # list of badge names
+
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
@@ -37,6 +44,30 @@ class User(db.Model):
             height_m = self.height / 100
             return round(self.weight / (height_m ** 2), 2)
         return None
+
+    # habit helper methods
+    def update_badges(self):
+        badges = self.habit_badges or []
+        if self.current_streak >= 7 and '7-day streak' not in badges:
+            badges.append('7-day streak')
+        if self.current_streak >= 30 and '30-day streak' not in badges:
+            badges.append('30-day streak')
+        if self.current_streak >= 100 and '100-day streak' not in badges:
+            badges.append('100-day streak')
+        self.habit_badges = badges
+
+    def check_in(self):
+        today = datetime.utcnow().date()
+        if self.last_habit_date == today:
+            return False
+        yesterday = today - timedelta(days=1)
+        if self.last_habit_date == yesterday:
+            self.current_streak = (self.current_streak or 0) + 1
+        else:
+            self.current_streak = 1
+        self.last_habit_date = today
+        self.update_badges()
+        return True
     
     def to_dict(self):
         return {

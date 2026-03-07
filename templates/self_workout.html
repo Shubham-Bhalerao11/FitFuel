@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+
+{% block title %}Custom Workout - FitFuel{% endblock %}
+
+{% block content %}
+<style>
+    .plan-container {
+        padding: 2rem 1.5rem;
+    }
+    .exercise-card {
+        background: linear-gradient(135deg, var(--white) 0%, #f0fdf4 100%);
+        border-left: 4px solid var(--primary-color);
+        padding: 1.5rem;
+        border-radius: 0.75rem;
+        margin-bottom: 1rem;
+        box-shadow: var(--shadow-sm);
+        transition: var(--transition);
+        border: 1px solid var(--light-border);
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        align-items: center;
+        gap: 1rem;
+    }
+    .exercise-btn {
+        padding: 0.5rem 1rem;
+        border: none;
+        border-radius: 0.4rem;
+        cursor: pointer;
+        font-size: 0.9rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .exercise-btn-video {
+        background: rgba(59, 130, 246, 0.1);
+        color: var(--primary-color);
+        border: 1px solid var(--primary-color);
+    }
+
+    .exercise-btn-video:hover {
+        background: rgba(59, 130, 246, 0.2);
+    }
+    .exercise-card:hover {
+        box-shadow: var(--shadow-lg);
+        transform: translateY(-4px);
+    }
+    .exercise-details {
+        font-size: 0.9rem;
+    }
+    .exercise-name {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--primary-color);
+        margin-bottom: 0.5rem;
+    }
+    .bodypart-selector {
+        max-width: 300px;
+        margin-bottom: 1.5rem;
+    }
+    .save-btn-container {
+        margin-top: 1.5rem;
+    }
+</style>
+
+<div class="plan-container">
+    <div class="container">
+        <div>
+            <h2>Create Your Own Workout 🏋️‍♂️</h2>
+            <p style="color: var(--light-text);">Select a body part and pick exercises to save a custom routine.</p>
+        </div>
+
+        <div class="form-group bodypart-selector">
+            <label for="bodyPart">Body Part</label>
+            <select id="bodyPart" class="form-control">
+                <option value="">-- choose --</option>
+                <option value="Chest">Chest</option>
+                <option value="Legs">Legs</option>
+                <option value="Shoulders">Shoulders</option>
+                <option value="Biceps">Biceps</option>
+                <option value="Cardio">Cardio</option>
+            </select>
+        </div>
+
+        <div id="exercisesContainer"></div>
+
+        <div class="save-btn-container">
+            <button id="saveWorkout" class="btn btn-primary" style="display:none;">Save Workout</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const exercisesByPart = {
+    Chest: [
+        {name:'Push-ups', description:'Standard push-ups to work the chest', sets:3, reps:'12', youtube:'_YrJc-kTYA0'},
+        {name:'Chest Flys', description:'Use dumbbells or resistance bands to perform flys', sets:3, reps:'10', youtube:'QENKPHhQVi4'},
+        {name:'Incline Push-ups', description:'Feet elevated push-ups to target upper chest', sets:3, reps:'10', youtube:'cfns5VDVVvk'}
+    ],
+    Legs: [
+        {name:'Squats', description:'Basic squats to work quads and glutes', sets:4, reps:'15', youtube:'4KmY44Xsg2w'},
+        {name:'Lunges', description:'Forward lunges alternating legs', sets:3, reps:'12 each leg', youtube:'MxfTNXSFiYI'},
+        {name:'Leg Press', description:'Machine leg press if available', sets:3, reps:'10-12', youtube:'nDh_BlnLCGc'},
+        {name:'Calf Raises', description:'Standing calf raises for lower legs', sets:3, reps:'20', youtube:'baEXLy09Ncc'}
+    ],
+    Shoulders: [
+        {name:'Shoulder Press', description:'Overhead press with dumbbells or bar', sets:3, reps:'10-12', youtube:'QAQ64hK4Xxs'},
+        {name:'Lateral Raises', description:'Raise arms to the side to shoulder height', sets:3, reps:'15', youtube:'PzsMitRdI_8'},
+        {name:'Front Raises', description:'Raise dumbbells in front of body', sets:3, reps:'12', youtube:'DiNYcgchguo'}
+    ],
+    Biceps: [
+        {name:'Bicep Curls', description:'Curl dumbbells to shoulder level', sets:3, reps:'12-15', youtube:'VCw_uIxW8WE'},
+        {name:'Hammer Curls', description:'Curl with palms facing inwards', sets:3, reps:'12', youtube:'BRVDS6HVR9Q'},
+        {name:'Concentration Curls', description:'Seated curl focusing on one arm', sets:3, reps:'10 each arm', youtube:'EjUnEEfTSEY'}
+    ],
+    Cardio: [
+        {name:'Jump Rope', description:'Skipping rope to elevate heart rate', sets:1, reps:'5min', youtube:'vEJ7XbbAMAg'},
+        {name:'Burpees', description:'Full body cardio move', sets:3, reps:'12', youtube:'xQdyIrSSFnE'},
+        {name:'Mountain Climbers', description:'Core and cardio combined', sets:3, reps:'20', youtube:'hZb6jTbCLeE'}
+    ]
+};
+
+function renderExercises(part) {
+    const container = document.getElementById('exercisesContainer');
+    container.innerHTML = '';
+    if (!part || !exercisesByPart[part]) return;
+    exercisesByPart[part].forEach((ex, idx) => {
+        const card = document.createElement('div');
+        card.className = 'exercise-card';
+        card.innerHTML = `
+            <input type="checkbox" class="exercise-checkbox" data-idx="${idx}" />
+            <div class="exercise-info">
+                <div class="exercise-name">${ex.name}</div>
+                <div class="exercise-details">
+                    <p>${ex.description}</p>
+                    <p><strong>Sets:</strong> ${ex.sets} &nbsp; <strong>Reps:</strong> ${ex.reps}</p>
+                </div>
+            </div>
+            <button class="exercise-btn exercise-btn-video" onclick="openVideoModal('${ex.name}', 'https://www.youtube.com/embed/${ex.youtube}')">📹</button>
+        `;
+        container.appendChild(card);
+    });
+    // show save button when at least one exercise exists
+    document.getElementById('saveWorkout').style.display = 'block';
+}
+
+function openVideoModal(name, url) {
+    // simple window open for now
+    window.open(url, '_blank');
+}
+
+document.getElementById('bodyPart').addEventListener('change', function() {
+    renderExercises(this.value);
+});
+
+document.getElementById('saveWorkout').addEventListener('click', function() {
+    const part = document.getElementById('bodyPart').value;
+    if (!part) {
+        alert('Please select a body part');
+        return;
+    }
+    const selected = [];
+    document.querySelectorAll('.exercise-checkbox:checked').forEach(cb => {
+        const idx = cb.dataset.idx;
+        const exs = exercisesByPart[part];
+        if (exs && exs[idx]) {
+            selected.push(exs[idx]);
+        }
+    });
+    if (selected.length === 0) {
+        alert('Please select at least one exercise');
+        return;
+    }
+    // submit form via hidden fields
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = '{{ url_for("self_workout") }}';
+
+    const bpInput = document.createElement('input');
+    bpInput.type = 'hidden';
+    bpInput.name = 'body_part';
+    bpInput.value = part;
+    form.appendChild(bpInput);
+
+    const exInput = document.createElement('input');
+    exInput.type = 'hidden';
+    exInput.name = 'exercises';
+    exInput.value = JSON.stringify(selected);
+    form.appendChild(exInput);
+
+    document.body.appendChild(form);
+    form.submit();
+});
+</script>
+
+{% endblock %}

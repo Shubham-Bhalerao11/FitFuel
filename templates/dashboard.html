@@ -21,6 +21,20 @@
         padding: 2rem;
         border-radius: 0.75rem;
         text-align: center;
+        animation: fadeInUp 0.6s cubic-bezier(0.4, 0, 0.2, 1) both;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stats-card:nth-child(1) { animation-delay: 0.1s; }
+    .stats-card:nth-child(2) { animation-delay: 0.2s; }
+    .stats-card:nth-child(3) { animation-delay: 0.3s; }
+    .stats-card:nth-child(4) { animation-delay: 0.4s; }
+
+    .stats-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 12px 35px rgba(16, 185, 129, 0.3);
     }
 
     .stats-card h3 {
@@ -47,12 +61,24 @@
         text-align: center;
         text-decoration: none;
         font-weight: 500;
-        transition: var(--transition);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        color: var(--white) !important;
+        text-shadow: 0 0 2px rgba(0,0,0,0.6);
+        animation: fadeInUp 0.6s cubic-bezier(0.4, 0, 0.2, 1) both;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
     }
 
+    .quick-link-btn:nth-child(1) { animation-delay: 0.2s; }
+    .quick-link-btn:nth-child(2) { animation-delay: 0.25s; }
+    .quick-link-btn:nth-child(3) { animation-delay: 0.3s; }
+    .quick-link-btn:nth-child(4) { animation-delay: 0.35s; }
+
     .quick-link-btn:hover {
-        transform: translateY(-3px);
-        box-shadow: var(--shadow-lg);
+        transform: translateY(-4px) scale(1.03);
+        box-shadow: 0 12px 25px rgba(0,0,0,0.2);
     }
 
     .quick-link-diet {
@@ -83,8 +109,64 @@
         margin-bottom: 2rem;
     }
 
-    .welcome-section h2 {
-        color: var(--white);
+    /* Motivation card styles - enhanced */
+    .motivation-card {
+        background: linear-gradient(135deg, #ffefba 0%, #ffffff 100%);
+        padding: 2rem;
+        border-radius: 0.75rem;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        text-align: center;
+        margin-bottom: 2rem;
+        animation: fadeInUp 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .motivation-card:hover {
+        box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        transform: translateY(-4px);
+    }
+    .motivation-card h3 {
+        margin-bottom: 1rem;
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--primary-color);
+    }
+    .motivation-card p {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #111;
+        line-height: 1.4;
+        margin: 0;
+    }
+
+    /* habit card styles - enhanced */
+    .habit-card {
+        background: linear-gradient(135deg, #e0f7fa 0%, #ffffff 100%);
+        padding: 2rem;
+        border-radius: 0.75rem;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        text-align: center;
+        margin-bottom: 2rem;
+        animation: fadeInUp 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .habit-card:hover {
+        box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        transform: translateY(-4px);
+    }
+    .habit-card h3 {
+        margin-bottom: 1rem;
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--primary-color);
+    }
+    .habit-card p {
+        font-size: 1rem;
+        font-weight: 500;
+        color: #111;
+        margin: 0.3rem 0;
+    }
+    .habit-card .badge {
+        margin-right: 0.3rem;
     }
 
     .status-badge {
@@ -100,6 +182,62 @@
         background-color: var(--light-border);
         color: var(--light-text);
     }
+
+    /* Mobile-First Responsive Design */
+    @media (max-width: 768px) {
+        .dashboard-container {
+            padding: 1rem 1rem;
+        }
+
+        .dashboard-grid {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        .stats-card {
+            padding: 1.5rem 1rem;
+        }
+
+        .stats-value {
+            font-size: 2rem;
+        }
+
+        .quick-links {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+        }
+
+        .quick-link-btn {
+            padding: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .motivation-card,
+        .habit-card {
+            padding: 1.5rem 1rem;
+        }
+
+        .motivation-card h3,
+        .habit-card h3 {
+            font-size: 1.1rem;
+        }
+
+        .motivation-card p { font-size: 1rem; }
+    }
+
+    @media (max-width: 480px) {
+        .quick-links {
+            grid-template-columns: 1fr;
+        }
+        
+        .stats-card {
+            padding: 1rem 0.75rem;
+        }
+
+        .stats-value {
+            font-size: 1.75rem;
+        }
+    }
 </style>
 
 <div class="dashboard-container">
@@ -108,6 +246,29 @@
         <div class="welcome-section">
             <h2>Welcome back, {{ user.name }}! 👋</h2>
             <p>You're on track to achieve your fitness goals. Let's keep the momentum going!</p>
+        </div>
+
+        <!-- Thought of the Day / Daily Motivation -->
+        <div class="motivation-card" id="motivationCard">
+            <h3>Thought of the Day 💡</h3>
+            <p id="motivationText"></p>
+        </div>
+
+        <!-- Habit Tracker -->
+        <div class="habit-card" id="habitCard">
+            <h3>Habit Tracker 🔥</h3>
+            <p>Goal: {{ user.habit_goal or 'Not set' }}</p>
+            <p>Current streak: <span id="streakCount">{{ user.current_streak or 0 }}</span> days</p>
+            {% if user.habit_badges %}
+            <p>Badges:
+                {% for badge in user.habit_badges %}
+                    <span class="badge badge-success">{{ badge }}</span>
+                {% endfor %}
+            </p>
+            {% endif %}
+            <button id="habitCheckinBtn" class="btn btn-primary btn-small" {% if not needs_checkin %}disabled{% endif %}>
+                {% if needs_checkin %}Check in for today{% else %}Checked In{% endif %}
+            </button>
         </div>
 
         <!-- Stats Cards -->
@@ -175,10 +336,7 @@
                 <div class="card-body">
                     <p><strong>{{ active_workout.title }}</strong></p>
                     <p style="color: var(--light-text); font-size: 0.9rem;">{{ active_workout.description }}</p>
-                    <p style="margin: 1rem 0 0 0;">
-                        <span class="badge badge-primary">{{ active_workout.location|capitalize }}</span>
-                        <span class="badge badge-success">{{ active_workout.duration_weeks }} weeks</span>
-                    </p>
+                    
                 </div>
                 <div class="card-footer">
                     <a href="{{ url_for('workout_plan') }}" class="btn btn-primary btn-small">View Plan</a>
@@ -208,13 +366,132 @@
             <a href="{{ url_for('workout_plan') }}" class="quick-link-btn quick-link-workout">
                 💪 Workout Plan
             </a>
-            <a href="{{ url_for('progress') }}" class="quick-link-btn quick-link-progress">
-                📊 Track Progress
+            <a href="{{ url_for('analytics') }}" class="quick-link-btn quick-link-progress">
+                � Analytics & Progress
             </a>
             <a href="{{ url_for('profile') }}" class="quick-link-btn quick-link-profile">
                 👤 Edit Profile
             </a>
         </div>
     </div>
+        <script>
+            // Frontend welcome when demo user is stored locally
+            try {
+                const stored = localStorage.getItem('fitfuel_user');
+                if (stored) {
+                    const user = JSON.parse(stored);
+                    const name = (user && user.email) ? user.email.split('@')[0] : null;
+                    if (name) {
+                        const header = document.querySelector('.welcome-section h2');
+                        if (header) header.textContent = `Welcome back, ${name}! 👋`;
+                        // show congratulations popup once on load
+                        setTimeout(() => {
+                            const msg = document.createElement('div');
+                            // no bootstrap alert class so we control colors directly
+                            msg.textContent = 'Congratulations! Your personalized FitFuel plan is ready.';
+                            msg.style.color = 'black';
+                            msg.style.backgroundColor = '#d1fae5'; /* light green background */
+                            msg.style.border = '1px solid #10b981';
+                            msg.style.position = 'fixed';
+                            msg.style.left = '50%';
+                            msg.style.transform = 'translateX(-50%)';
+                            msg.style.top = '20px';
+                            msg.style.zIndex = 9999;
+                            msg.style.padding = '1rem 1.5rem';
+                            msg.style.borderRadius = '8px';
+                            document.body.appendChild(msg);
+                            setTimeout(() => msg.remove(), 4500);
+                        }, 800);
+                    }
+                }
+            } catch (e) {}
+        </script>
+
+        <!-- Habit Check-in Handler -->
+        <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const habitBtn = document.getElementById('habitCheckinBtn');
+            if (habitBtn) {
+                habitBtn.addEventListener('click', async function() {
+                    try {
+                        const response = await fetch('{{ url_for("api_mark_habit") }}', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            }
+                        });
+                        const data = await response.json();
+                        if (data.success) {
+                            document.getElementById('streakCount').textContent = data.current_streak;
+                            habitBtn.disabled = true;
+                            habitBtn.textContent = 'Checked In';
+                            const badgesHTML = data.badges.map(b => `<span class="badge badge-success">${b}</span>`).join('');
+                            const badgesContainer = document.querySelector('.habit-card p:nth-child(3)');
+                            if (badgesContainer && data.badges.length > 0) {
+                                badgesContainer.innerHTML = `Badges: ${badgesHTML}`;
+                            }
+                            showNotification(`Great job! ${data.current_streak}-day streak! Keep it up!`, 'success');
+                        } else {
+                            showNotification(data.message, 'info');
+                        }
+                    } catch (error) {
+                        console.error('Error:', error);
+                        showNotification('An error occurred during check-in.', 'danger');
+                    }
+                });
+            }
+        });
+        </script>
 </div>
 {% endblock %}
+
+<script>
+    // Auto-generate a deterministic frontend-only diet plan on first login if no active plan
+        (function(){
+            try {
+                const hasActiveDiet = {{ 'true' if active_diet else 'false' }};
+                if (!hasActiveDiet) {
+                    // small delay so page finishes rendering
+                    setTimeout(() => {
+                        try {
+                            // Read server-side BMI/weight if available, otherwise fallback to defaults
+                            const bmi = {{ user.get_bmi() if user and user.get_bmi() else 'null' }};
+                            const weight = {{ user.weight if user and user.weight else 'null' }};
+                            const userId = ({{ '"' + user.email + '"' if user and user.email else 'null' }}) || 'default';
+
+                            // Simple deterministic plan builder (lightweight copy of diet_plan logic)
+                            function buildSimplePlan(bmiVal, wt, uid) {
+                                const base = (wt && !isNaN(wt)) ? Math.round(wt * 25) : 2000;
+                                const days = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+                                const p = {};
+                                for (let i=0;i<days.length;i++) {
+                                    p[days[i]] = {
+                                        dailyCalories: Math.round(base + (i%2===0?50:-30)),
+                                        calorieTarget: Math.round(base + (i%2===0?50:-30)),
+                                        calorieVariance: (i%2===0?50:-30),
+                                        breakfast: { id: 'auto-breakfast-'+i, meal: 'Oats & fruit', category:'Veg', calories:320, macros:{protein:12,carbs:50,fats:8}, tags:[] },
+                                        lunch: { id: 'auto-lunch-'+i, meal: 'Grilled chicken salad', category:'NonVeg', calories:520, macros:{protein:35,carbs:40,fats:15}, tags:[] },
+                                        snack: { id: 'auto-snack-'+i, meal: 'Greek yogurt', category:'Veg', calories:180, macros:{protein:12,carbs:18,fats:6}, tags:[] },
+                                        dinner: { id: 'auto-dinner-'+i, meal: 'Veg & quinoa bowl', category:'Veg', calories:480, macros:{protein:18,carbs:60,fats:14}, tags:[] }
+                                    };
+                                }
+                                return { daily_calories: base, plan: p };
+                            }
+
+                            const existing = localStorage.getItem('fitfuel_current_plan');
+                            if (!existing) {
+                                const simple = buildSimplePlan(bmi, weight, userId);
+                                localStorage.setItem('fitfuel_current_plan', JSON.stringify(simple));
+                                const msg = document.createElement('div');
+                                msg.className = 'alert alert-success';
+                                msg.textContent = 'A starter diet plan has been created for you. Open Diet Plan to view it.';
+                                msg.style.position = 'fixed'; msg.style.left = '50%'; msg.style.transform = 'translateX(-50%)'; msg.style.top = '20px'; msg.style.zIndex = 9999; msg.style.padding = '1rem 1.5rem'; msg.style.borderRadius = '8px';
+                                document.body.appendChild(msg);
+                                setTimeout(() => msg.remove(), 7000);
+                            }
+                        } catch (e) { console.error('Auto-generate fallback failed:', e); }
+                    }, 600);
+                }
+            } catch (e) {}
+        })();
+</script>

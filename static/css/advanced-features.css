@@ -1,0 +1,278 @@
+/* ========================================
+   FITFUEL ADVANCED FEATURES CSS
+   Health Conditions, Motivational Banners, Reports
+   ======================================== */
+
+/* ========== HEALTH CONDITIONS SELECTOR ========== */
+.health-conditions-selector {
+    background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+    padding: 24px;
+    border-radius: 12px;
+    border: 2px solid #10b981;
+    margin-bottom: 24px;
+    animation: slideInScale 0.5s ease-out;
+}
+
+.conditions-header {
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.conditions-header h3 {
+    color: #10b981;
+    font-size: 1.4rem;
+    margin-bottom: 8px;
+}
+
+.conditions-header p {
+    color: #666;
+    font-size: 0.95rem;
+}
+
+.conditions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 16px;
+}
+
+.condition-checkbox {
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    background: white;
+    border-radius: 10px;
+    border: 2px solid #e5e7eb;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.condition-checkbox:hover {
+    border-color: #10b981;
+    background: #fafafa;
+    transform: translateY(-4px);
+    box-shadow: 0 8px 16px rgba(16, 185, 129, 0.1);
+}
+
+.condition-checkbox input[type="checkbox"] {
+    margin-bottom: 12px;
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    accent-color: #10b981;
+}
+
+.condition-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.condition-emoji {
+    font-size: 1.6rem;
+}
+
+.condition-name {
+    font-weight: 700;
+    color: #10b981;
+    font-size: 1rem;
+}
+
+.condition-desc {
+    font-size: 0.85rem;
+    color: #666;
+    line-height: 1.4;
+}
+
+/* ========== FOOD WARNINGS ========== */
+.food-safe-badge {
+    background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+    border-left: 4px solid #10b981;
+    color: #059669;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-weight: 600;
+    margin-top: 12px;
+    font-size: 0.9rem;
+    animation: slideInScale 0.3s ease-out;
+}
+
+.food-warning-badge {
+    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+    border-left: 4px solid #ff9500;
+    color: #b45309;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-weight: 500;
+    margin-top: 8px;
+    font-size: 0.9rem;
+    animation: slideInScale 0.3s ease-out;
+}
+
+/* ========== MOTIVATIONAL BANNER ========== */
+.motivational-banner {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    padding: 16px 20px;
+    border-radius: 10px;
+    margin: 16px 0;
+    box-shadow: 0 8px 24px rgba(16, 185, 129, 0.3);
+    animation: slideInScale 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+.motivational-banner-content {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.motivational-emoji {
+    font-size: 2.4rem;
+    flex-shrink: 0;
+}
+
+.motivational-text {
+    flex: 1;
+}
+
+.motivational-text p {
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.5;
+    margin: 0;
+}
+
+.motivational-close {
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    color: white;
+    font-size: 1.4rem;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+}
+
+.motivational-close:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: scale(1.1);
+}
+
+/* ========== REPORT CARD ========== */
+.report-summary-card {
+    background: white;
+    border: 2px solid #e5e7eb;
+}
+
+.report-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #10b981;
+}
+
+.report-card-header h3 {
+    color: #10b981;
+    font-size: 1.3rem;
+}
+
+.week-badge {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.report-card-stats {
+    margin-bottom: 20px;
+}
+
+.stat-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #f0f0f0;
+    font-size: 0.95rem;
+}
+
+.stat-line:last-child {
+    border-bottom: none;
+}
+
+.stat-line span {
+    color: #666;
+}
+
+.stat-line strong {
+    color: #10b981;
+    font-weight: 700;
+    font-size: 1.1rem;
+}
+
+.report-card-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.report-card-actions button {
+    flex: 1;
+}
+
+/* ========== RESPONSIVE DESIGN ========== */
+@media (max-width: 768px) {
+    .conditions-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .motivational-banner-content {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .motivational-emoji {
+        font-size: 2rem;
+    }
+
+    .report-card-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .report-card-actions {
+        flex-direction: column;
+    }
+}
+
+/* ========== ANIMATIONS ========== */
+@keyframes slideOutScale {
+    from {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(-20px) scale(0.95);
+    }
+}
+
+/* Add to existing animations */
+@keyframes fadeInDownSlide {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

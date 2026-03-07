@@ -1,338 +1,1760 @@
 {% extends "base.html" %}
 
-{% block title %}Diet Plan - FitFuel{% endblock %}
+{% block title %}Enhanced Diet Plan - FitFuel{% endblock %}
 
 {% block content %}
 <style>
-    .plan-container {
+    /* ========== DIET PLAN SECTION STYLES ========== */
+    .diet-container {
         padding: 2rem 1.5rem;
+        background: linear-gradient(135deg, var(--light-bg) 0%, #ffffff 100%);
     }
 
-    .plan-header {
+    .diet-header {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        margin-bottom: 2rem;
         flex-wrap: wrap;
-        gap: 1rem;
+        gap: 2rem;
+        margin-bottom: 3rem;
     }
 
-    .plan-actions {
+    .diet-title-section h2 {
+        font-size: 2.2rem;
+        color: var(--text-dark);
+        margin-bottom: 0.5rem;
+    }
+
+    .diet-subtitle {
+        color: var(--light-text);
+        font-size: 1.1rem;
+    }
+
+    .diet-actions {
         display: flex;
         gap: 1rem;
         flex-wrap: wrap;
     }
 
-    .meal-card {
-        background: linear-gradient(135deg, var(--white) 0%, #f0fdf4 100%);
-        border-left: 4px solid var(--primary-color);
+    /* ========== FILTER PANEL ========== */
+    .filter-panel {
+        background: var(--white);
+        border-radius: var(--radius-lg);
         padding: 1.5rem;
-        border-radius: 0.75rem;
-        margin-bottom: 1rem;
-        box-shadow: var(--shadow-sm);
-        transition: var(--transition);
-        border: 1px solid var(--light-border);
+        margin-bottom: 2rem;
+        box-shadow: var(--shadow);
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        align-items: end;
+    }
+
+    .filter-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .filter-group label {
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        color: var(--text-dark);
+        font-size: 0.95rem;
+    }
+
+    .filter-group select,
+    .filter-group input {
+        padding: 0.75rem 1rem;
+        border: 1px solid var(--light-gray);
+        border-radius: var(--radius);
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+        background: var(--white);
+        color: var(--text-dark);
+    }
+
+    .filter-group select:hover,
+    .filter-group input:hover {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+    }
+
+    .filter-group select:focus,
+    .filter-group input:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+    }
+
+    .health-conditions-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 1rem;
+    }
+
+    .health-checkbox {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .health-checkbox input {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+    }
+
+    .health-checkbox label {
+        margin: 0;
+        cursor: pointer;
+        font-weight: 500;
+    }
+
+    /* ========== DAY TABS ========== */
+    .day-tabs-container {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 2rem;
+        overflow-x: auto;
+        padding: 0.5rem 0;
+        flex-wrap: wrap;
+    }
+
+    .day-tab {
+        padding: 0.75rem 1.5rem;
+        background: var(--light-bg);
+        border: 2px solid transparent;
+        border-radius: var(--radius-lg);
+        cursor: pointer;
+        font-weight: 600;
+        color: var(--light-text);
+        transition: all 0.3s ease;
+        white-space: nowrap;
+    }
+
+    .day-tab:hover {
+        background: var(--white);
+        border-color: var(--primary-color);
+        transform: translateY(-2px);
+    }
+
+    .day-tab.active {
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+        color: #ffffff !important;
+        border-color: var(--primary-color);
+        box-shadow: var(--shadow-lg);
+        font-weight: 700;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+    }
+
+    /* ========== DAY PLAN SECTION ========== */
+    .day-plan-section {
+        display: none;
+        animation: fadeInUp 0.5s ease-out;
+    }
+
+    .day-plan-section.active {
+        display: block;
+    }
+
+    .day-info-bar {
+        background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
+        color: var(--white);
+        padding: 1.5rem;
+        border-radius: var(--radius-lg);
+        margin-bottom: 2rem;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .info-stat {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .info-stat-label {
+        font-size: 0.9rem;
+        opacity: 0.9;
+        font-weight: 500;
+    }
+
+    .info-stat-value {
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin-top: 0.25rem;
+    }
+
+    /* ========== MEAL CARDS SECTION ========== */
+    .meals-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 2rem;
+        margin-bottom: 3rem;
+    }
+
+    .meal-card {
+        background: var(--white);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        box-shadow: var(--shadow);
+        transition: all 0.3s ease;
+        cursor: pointer;
+        border: 2px solid transparent;
     }
 
     .meal-card:hover {
-        box-shadow: var(--shadow-lg);
-        transform: translateY(-4px);
+        transform: translateY(-8px);
+        box-shadow: var(--shadow-xl);
+        border-color: var(--primary-color);
     }
 
-    .meal-card.breakfast {
-        border-left-color: #f59e0b;
+    .meal-card-header {
+        padding: 1.5rem;
+        background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
+        border-bottom: 2px solid var(--light-gray);
     }
 
-    .meal-card.lunch {
-        border-left-color: #10b981;
-    }
-
-    .meal-card.snacks {
-        border-left-color: #3b82f6;
-    }
-
-    .meal-card.dinner {
-        border-left-color: #8b5cf6;
-    }
-
-    .meal-type {
-        font-weight: 600;
-        color: var(--dark-text);
+    .meal-type-badge {
+        display: inline-block;
+        background: var(--primary-color);
+        color: var(--white);
+        padding: 0.4rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
         margin-bottom: 0.5rem;
     }
 
     .meal-name {
-        font-size: 1.1rem;
-        color: var(--primary-color);
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--text-dark);
         margin-bottom: 0.5rem;
     }
 
-    .meal-calories {
-        font-size: 0.9rem;
-        color: #6b7280;
+    .meal-category {
+        font-size: 0.85rem;
+        color: var(--light-text);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
     }
 
-    .day-section {
-        margin-bottom: 3rem;
+    .meal-card-body {
+        padding: 1.5rem;
     }
 
-    .day-header {
-        background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
-        color: var(--white);
-        padding: 1rem;
-        border-radius: 0.5rem;
+    .macros-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
         margin-bottom: 1.5rem;
     }
 
-    .day-header h3 {
-        color: var(--white);
-        margin-bottom: 0;
-    }
-
-    .plan-tabs {
-        display: flex;
-        gap: 1rem;
-        margin-bottom: 2rem;
-        border-bottom: 2px solid var(--light-border);
-        flex-wrap: wrap;
-    }
-
-    .plan-tab {
-        padding: 1rem;
-        background: none;
-        border: none;
-        cursor: pointer;
-        font-weight: 500;
-        color: var(--light-text);
-        border-bottom: 3px solid transparent;
-        transition: var(--transition);
-    }
-
-    .plan-tab.active {
-        color: var(--primary-color);
-        border-bottom-color: var(--primary-color);
-    }
-
-    .plan-section {
-        display: none;
-    }
-
-    .plan-section.active {
-        display: block;
-        animation: slideIn 0.3s ease-out;
-    }
-
-    .no-plan {
+    .macro-item {
         text-align: center;
-        padding: 3rem 1.5rem;
+        padding: 1rem;
+        background: var(--light-bg);
+        border-radius: var(--radius);
+        transition: all 0.3s ease;
     }
 
-    .no-plan-icon {
-        font-size: 4rem;
+    .macro-item:hover {
+        background: #e8f5e9;
+        transform: scale(1.05);
+    }
+
+    .macro-label {
+        font-size: 0.85rem;
+        color: var(--light-text);
+        text-transform: uppercase;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+
+    .macro-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--primary-color);
+    }
+
+    .macro-unit {
+        font-size: 0.75rem;
+        color: var(--light-text);
+        margin-left: 0.25rem;
+    }
+
+    .health-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .health-tag {
+        background: #e8f5e9;
+        color: #2e7d32;
+        padding: 0.35rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .calories-info {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem;
+        background: #fef3c7;
+        border-radius: var(--radius);
         margin-bottom: 1rem;
     }
 
-    .modal {
+    .calories-label {
+        font-weight: 600;
+        color: #92400e;
+    }
+
+    .calories-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #d97706;
+    }
+
+    .recipe-btn {
+        width: 100%;
+        padding: 0.9rem;
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+        color: var(--white);
+        border: none;
+        border-radius: var(--radius);
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 0.95rem;
+    }
+
+    .recipe-btn:hover {
+        box-shadow: var(--shadow-lg);
+        transform: scale(1.02);
+    }
+
+    .recipe-btn:active {
+        transform: scale(0.98);
+    }
+
+    /* ========== RECIPE MODAL ========== */
+    .recipe-modal {
         display: none;
         position: fixed;
         top: 0;
         left: 0;
         right: 0;
         bottom: 0;
-        background-color: rgba(0, 0, 0, 0.5);
-        z-index: 1000;
-        justify-content: center;
+        background: rgba(0, 0, 0, 0.6);
+        z-index: 2000;
         align-items: center;
+        justify-content: center;
+        padding: 1rem;
+        animation: fadeIn 0.3s ease-out;
     }
 
-    .modal.active {
+    .recipe-modal.active {
         display: flex;
     }
 
-    .modal-content {
-        background-color: var(--white);
-        border-radius: 0.75rem;
-        padding: 2rem;
-        max-width: 500px;
-        width: 90%;
-        box-shadow: var(--shadow-xl);
+    .recipe-modal-content {
+        background: var(--white);
+        border-radius: var(--radius-lg);
+        max-width: 700px;
+        width: 100%;
+        max-height: 90vh;
+        overflow-y: auto;
+        animation: slideUpModal 0.4s ease-out;
     }
 
-    .modal-header {
+    .recipe-modal-header {
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+        color: var(--white);
+        padding: 2rem 1.5rem;
         display: flex;
         justify-content: space-between;
         align-items: center;
-        margin-bottom: 1.5rem;
+        position: sticky;
+        top: 0;
+        z-index: 10;
     }
 
-    .modal-close {
-        background: none;
+    .recipe-modal-title {
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .recipe-modal-close {
+        background: rgba(255, 255, 255, 0.2);
         border: none;
-        font-size: 1.5rem;
+        color: var(--white);
+        font-size: 1.8rem;
         cursor: pointer;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+    }
+
+    .recipe-modal-close:hover {
+        background: rgba(255, 255, 255, 0.3);
+        transform: rotate(90deg);
+    }
+
+    .recipe-modal-body {
+        padding: 2rem 1.5rem;
+    }
+
+    .recipe-section {
+        margin-bottom: 2rem;
+    }
+
+    .recipe-section h3 {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .ingredients-list,
+    .recipe-steps {
+        list-style: none;
+        padding: 0;
+    }
+
+    .ingredients-list li,
+    .recipe-steps li {
+        padding: 0.75rem 0 0.75rem 2.5rem;
+        position: relative;
+        color: var(--text-dark);
+        line-height: 1.6;
+    }
+
+    .ingredients-list li::before {
+        content: "✓";
+        position: absolute;
+        left: 0;
+        color: var(--primary-color);
+        font-weight: 700;
+        font-size: 1.2rem;
+    }
+
+    .recipe-steps li {
+        counter-increment: step-counter;
+        padding-left: 2.5rem;
+    }
+
+    .recipe-steps {
+        counter-reset: step-counter;
+    }
+
+    .recipe-steps li::before {
+        content: counter(step-counter);
+        position: absolute;
+        left: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        background: var(--primary-color);
+        color: var(--white);
+        border-radius: 50%;
+        font-weight: 700;
+        font-size: 0.9rem;
+    }
+
+    .nutrition-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 1rem;
+    }
+
+    .nutrition-card {
+        text-align: center;
+        background: var(--light-bg);
+        padding: 1rem;
+        border-radius: var(--radius);
+        border-left: 4px solid var(--primary-color);
+    }
+
+    .nutrition-label {
+        font-size: 0.85rem;
+        color: var(--light-text);
+        text-transform: uppercase;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+
+    .nutrition-value {
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: var(--primary-color);
+    }
+
+    .nutrition-unit {
+        font-size: 0.75rem;
+        color: var(--light-text);
+    }
+
+    .prep-time {
+        background: #e8f5e9;
+        border-radius: var(--radius);
+        padding: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .prep-time-icon {
+        font-size: 1.8rem;
+    }
+
+    .prep-time-text {
+        font-weight: 600;
+        color: var(--text-dark);
+    }
+
+    /* ========== NO PLAN STATE ========== */
+    .no-plan-container {
+        text-align: center;
+        padding: 4rem 2rem;
+    }
+
+    .no-plan-icon {
+        font-size: 5rem;
+        margin-bottom: 1.5rem;
+        display: inline-block;
+        animation: float 3s ease-in-out infinite;
+    }
+
+    .no-plan-text h3 {
+        font-size: 1.8rem;
+        color: var(--text-dark);
+        margin-bottom: 1rem;
+    }
+
+    .no-plan-text p {
+        color: var(--light-text);
+        font-size: 1.1rem;
+        margin-bottom: 2rem;
+    }
+
+    /* ========== ANIMATIONS ========== */
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+        to {
+            opacity: 1;
+        }
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes slideUpModal {
+        from {
+            opacity: 0;
+            transform: translateY(50px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes float {
+        0%, 100% {
+            transform: translateY(0px);
+        }
+        50% {
+            transform: translateY(-20px);
+        }
+    }
+
+    /* ========== RESPONSIVE DESIGN ========== */
+    @media (max-width: 768px) {
+        .diet-header {
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .diet-title-section h2 {
+            font-size: 1.6rem;
+        }
+
+        .filter-panel {
+            grid-template-columns: 1fr;
+        }
+
+        .meals-grid {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        .day-info-bar {
+            grid-template-columns: 1fr;
+        }
+
+        .day-tabs-container {
+            justify-content: flex-start;
+        }
+
+        .macros-row {
+            grid-template-columns: 1fr;
+        }
+
+        .recipe-modal-content {
+            max-width: 95vw;
+            max-height: 95vh;
+        }
+
+        .recipe-modal-body {
+            padding: 1.5rem 1rem;
+        }
+
+        .nutrition-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 480px) {
+        .diet-container {
+            padding: 1rem;
+        }
+
+        .filter-panel {
+            padding: 1rem;
+            gap: 1rem;
+        }
+
+        .meals-grid {
+            gap: 1rem;
+        }
+
+        .meal-card-header,
+        .meal-card-body {
+            padding: 1rem;
+        }
+
+        .recipe-modal-header {
+            padding: 1.5rem 1rem;
+        }
+
+        .recipe-modal-title {
+            font-size: 1.3rem;
+        }
     }
 </style>
 
-<div class="plan-container">
+<div class="diet-container">
     <div class="container">
-        <div class="plan-header">
-            <div>
-                <h2>Your Diet Plan 🍽️</h2>
-                <p style="color: var(--light-text); margin-bottom: 0;">Personalized nutrition for your fitness goals</p>
+        <!-- Header -->
+        <div class="diet-header">
+            <div class="diet-title-section">
+                <h2>Your Personalized Diet Plan 🍽️</h2>
+                <p class="diet-subtitle">Advanced nutrition tailored to your fitness goals</p>
             </div>
-            <div class="plan-actions">
-                <button class="btn btn-primary" onclick="openGenerateModal()">Generate New Plan</button>
-                {% if active_plan %}
-                <a href="{{ url_for('progress') }}" class="btn btn-secondary">Track Progress</a>
-                {% endif %}
+            <div id="bmiCard" style="min-width:220px;">
+                <div class="card" style="padding:0.75rem 1rem; border-radius:12px; display:flex; flex-direction:column; align-items:flex-start; gap:6px;">
+                    <div style="font-weight:700;">BMI</div>
+                    <div id="bmiValue" style="font-size:1.4rem; font-weight:800;">—</div>
+                    <div id="bmiCategory" style="font-weight:700; padding:6px 10px; border-radius:999px; color:#fff;">—</div>
+                    <div style="font-size:0.85rem; color:var(--light-text);">Enter BMI to calculate</div>
+                </div>
+            </div>
+            <div class="diet-actions">
+                <button class="btn btn-primary" onclick="generateNextVariant()" title="Switch to next personalized diet variant">Next Variant (10)</button>
+                <button class="btn btn-secondary" onclick="openGenerateModal()">Generate New Plan</button>
+                <!-- Frontend-only deterministic generator with 10 variants -->
             </div>
         </div>
 
-        {% if active_plan %}
-            <div class="plan-tabs">
-                {% for day in active_plan.plan_data %}
-                    <button class="plan-tab {% if loop.first %}active{% endif %}" onclick="switchDay('{{ day }}')">{{ day }}</button>
-                {% endfor %}
+        <!-- Filter Panel -->
+        <div class="filter-panel" id="filterPanel">
+            <div class="filter-group">
+                <label for="dietaryPreference">Dietary Preference</label>
+                <select id="dietaryPreference" onchange="applyFilters()">
+                    <option value="both">Both Veg & Non-Veg</option>
+                    <option value="veg">Vegetarian Only</option>
+                    <option value="non-veg">Non-Vegetarian</option>
+                </select>
             </div>
 
-            {% for day, meals in active_plan.plan_data.items() %}
-                <div class="plan-section {% if loop.first %}active{% endif %}" id="day-{{ day }}">
-                    <div class="day-header">
-                        <h3>{{ day }}</h3>
-                        <p style="margin: 0; font-size: 0.9rem; opacity: 0.9;">Your meal plan for today</p>
+            <!-- BMI and weight collected at signup; removed from filter panel -->
+
+            <div class="filter-group" style="grid-column: 1 / -1;">
+                <label>Health Conditions (select if applicable)</label>
+                <div class="health-conditions-list">
+                    <div class="health-checkbox">
+                        <input type="checkbox" id="diabetes" value="diabetes" onchange="applyFilters()">
+                        <label for="diabetes">Diabetes</label>
                     </div>
-
-                    {% for meal_type, meal_data in meals.items() %}
-                        <div class="meal-card {{ meal_type }}">
-                            <div class="meal-type">{{ meal_type|capitalize }}</div>
-                            <div class="meal-name">{{ meal_data.meal }}</div>
-                            <div class="meal-calories">{{ meal_data.calories }} calories</div>
-                        </div>
-                    {% endfor %}
-
-                    <div style="background-color: var(--light-bg); padding: 1rem; border-radius: 0.5rem; margin-top: 1rem;">
-                        <p style="margin: 0; color: var(--light-text); font-size: 0.9rem;">
-                            Daily Target: {{ active_plan.daily_calories }} calories
-                        </p>
+                    <div class="health-checkbox">
+                        <input type="checkbox" id="heart-disease" value="heart-disease" onchange="applyFilters()">
+                        <label for="heart-disease">Heart Disease</label>
+                    </div>
+                    <div class="health-checkbox">
+                        <input type="checkbox" id="anemia" value="anemia" onchange="applyFilters()">
+                        <label for="anemia">Anemia</label>
+                    </div>
+                    <div class="health-checkbox">
+                        <input type="checkbox" id="thyroid" value="thyroid" onchange="applyFilters()">
+                        <label for="thyroid">Thyroid</label>
+                    </div>
+                    <div class="health-checkbox">
+                        <input type="checkbox" id="lactose-intolerance" value="lactose-intolerance" onchange="applyFilters()">
+                        <label for="lactose-intolerance">Lactose Intolerance</label>
+                    </div>
+                    <div class="health-checkbox">
+                        <input type="checkbox" id="gluten-intolerance" value="gluten-intolerance" onchange="applyFilters()">
+                        <label for="gluten-intolerance">Gluten Intolerance</label>
+                    </div>
+                    <div class="health-checkbox">
+                        <input type="checkbox" id="hypertension" value="hypertension" onchange="applyFilters()">
+                        <label for="hypertension">Hypertension</label>
+                    </div>
+                    <div class="health-checkbox">
+                        <input type="checkbox" id="high-cholesterol" value="high-cholesterol" onchange="applyFilters()">
+                        <label for="high-cholesterol">High Cholesterol</label>
                     </div>
                 </div>
-            {% endfor %}
-        {% else %}
-            <div class="card">
-                <div class="no-plan">
-                    <div class="no-plan-icon">🍽️</div>
-                    <h3>No Diet Plan Yet</h3>
-                    <p style="color: var(--light-text); margin-bottom: 2rem;">Create your first personalized diet plan based on your fitness goals and preferences.</p>
-                    <button class="btn btn-primary btn-large" onclick="openGenerateModal()">Generate Diet Plan</button>
-                </div>
             </div>
-        {% endif %}
+        </div>
 
-        {% if all_plans %}
-            <div style="margin-top: 3rem;">
-                <h3>Previous Plans</h3>
-                <div class="grid-2">
-                    {% for plan in all_plans %}
-                        {% if not active_plan or plan.id != active_plan.id %}
-                            <div class="card">
-                                <div class="card-header">
-                                    <h4>{{ plan.title }}</h4>
-                                </div>
-                                <div class="card-body">
-                                    <p style="color: var(--light-text); font-size: 0.9rem;">{{ plan.description }}</p>
-                                    <p style="margin: 1rem 0 0 0; font-size: 0.85rem; color: #6b7280;">
-                                        Created: {{ plan.created_at.strftime('%b %d, %Y') }}
-                                    </p>
-                                </div>
-                            </div>
-                        {% endif %}
-                    {% endfor %}
+        <!-- Diet Plan Content -->
+        <div id="dietPlanControls" style="margin-bottom:1rem; display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+            <div style="display:flex; gap:0.5rem;">
+                <button class="btn tab-btn active" data-tab="veg">Veg</button>
+                <button class="btn tab-btn" data-tab="nonveg">Non-Veg</button>
+                <button class="btn tab-btn" data-tab="workout">Workout</button>
+            </div>
+            <div style="margin-left:auto;">
+                <button class="btn" id="regenerateBtn">Generate New Plan</button>
+            </div>
+        </div>
+
+        <div id="dietPlanContent">
+            <div id="tabVegContent" class="tab-content" style="display:block;"></div>
+            <div id="tabNonVegContent" class="tab-content" style="display:none;"></div>
+            <div id="tabWorkoutContent" class="tab-content" style="display:none;"></div>
+        </div>
+
+        <!-- Workout Generator Quick Panel -->
+        <div style="margin-top:1.5rem; display:flex; gap:1rem; align-items:center; flex-wrap:wrap;">
+            <div style="display:flex; gap:0.5rem; align-items:center;">
+                <label for="workoutLevel" style="font-weight:600; margin-right:0.5rem;">Workout Level</label>
+                <select id="workoutLevel">
+                    <option value="beginner">Beginner</option>
+                    <option value="intermediate">Intermediate</option>
+                    <option value="advanced">Advanced</option>
+                </select>
+            </div>
+            <button class="btn btn-primary" onclick="handleGenerateWorkouts()">Generate Workouts</button>
+            <button class="btn" onclick="openWorkoutGenerator()">Open Workout Area</button>
+        </div>
+
+        <div id="workoutArea" style="display:none; margin-top:1rem;"></div>
+
+        <!-- No Plan State -->
+        <div id="noPlanState" class="card">
+            <div class="no-plan-container">
+                <div class="no-plan-icon">🍽️</div>
+                <div class="no-plan-text">
+                    <h3>No Diet Plan Generated Yet</h3>
+                    <p>Enter your BMI and weight, then generate a personalized 7-day meal plan tailored to your fitness goals and dietary preferences.</p>
+                    <button class="btn btn-primary btn-large" onclick="openGenerateModal()">Generate Your First Plan</button>
                 </div>
             </div>
-        {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Recipe Modal -->
+<div class="recipe-modal" id="recipeModal">
+    <div class="recipe-modal-content">
+        <div class="recipe-modal-header">
+            <h2 class="recipe-modal-title" id="recipeTitle">Recipe Details</h2>
+            <button class="recipe-modal-close" onclick="closeRecipeModal()">&times;</button>
+        </div>
+        <div class="recipe-modal-body" id="recipeModalBody">
+            <!-- Recipe content will be inserted here -->
+        </div>
     </div>
 </div>
 
 <!-- Generate Plan Modal -->
-<div class="modal" id="generateModal">
-    <div class="modal-content">
-        <div class="modal-header">
-            <h3>Generate Diet Plan</h3>
-            <button class="modal-close" onclick="closeGenerateModal()">&times;</button>
+<div class="recipe-modal" id="generateModal">
+    <div class="recipe-modal-content">
+        <div class="recipe-modal-header">
+            <h2 class="recipe-modal-title">Generate New Diet Plan</h2>
+            <button class="recipe-modal-close" onclick="closeGenerateModal()">&times;</button>
         </div>
-        <form id="generateForm">
-            <div class="form-group">
-                <label for="dietary_preference">Dietary Preference</label>
-                <select id="dietary_preference" name="dietary_preference" required>
-                    <option value="balanced">Balanced (Protein, Carbs, Fats)</option>
-                    <option value="vegetarian">Vegetarian</option>
-                    <option value="vegan">Vegan</option>
-                    <option value="keto">Keto (Low-Carb)</option>
-                </select>
-            </div>
-            <button type="submit" class="btn btn-primary btn-block">Generate Plan</button>
-        </form>
+        <div class="recipe-modal-body">
+            <form id="generateForm" onsubmit="handleGeneratePlan(event)">
+                <!-- BMI and weight omitted from modal; using signup/profile values -->
+
+                <div class="filter-group" style="margin-bottom: 1.5rem;">
+                    <label for="genDietPref">Dietary Preference</label>
+                    <select id="genDietPref" required>
+                        <option value="both">Both Veg & Non-Veg</option>
+                        <option value="veg">Vegetarian Only</option>
+                        <option value="non-veg">Non-Vegetarian</option>
+                    </select>
+                </div>
+
+                <div class="filter-group" style="margin-bottom: 1.5rem;">
+                    <label for="genGoal">Your Goal</label>
+                    <select id="genGoal" required>
+                        <option value="maintain">Maintain Weight</option>
+                        <option value="loss">Weight Loss</option>
+                        <option value="gain">Weight Gain</option>
+                    </select>
+                </div>
+
+                <div class="filter-group" style="grid-column: 1 / -1; margin-bottom: 1.5rem;">
+                    <label>Health Conditions</label>
+                    <div class="health-conditions-list">
+                        <div class="health-checkbox">
+                            <input type="checkbox" value="diabetes" id="gen-diabetes">
+                            <label for="gen-diabetes">Diabetes</label>
+                        </div>
+                        <div class="health-checkbox">
+                            <input type="checkbox" value="heart-disease" id="gen-heart">
+                            <label for="gen-heart">Heart Disease</label>
+                        </div>
+                        <div class="health-checkbox">
+                            <input type="checkbox" value="lactose-intolerance" id="gen-lactose">
+                            <label for="gen-lactose">Lactose Intolerance</label>
+                        </div>
+                        <div class="health-checkbox">
+                            <input type="checkbox" value="gluten-intolerance" id="gen-gluten">
+                            <label for="gen-gluten">Gluten Intolerance</label>
+                        </div>
+                        <div class="health-checkbox">
+                            <input type="checkbox" value="hypertension" id="gen-hypertension">
+                            <label for="gen-hypertension">Hypertension</label>
+                        </div>
+                        <div class="health-checkbox">
+                            <input type="checkbox" value="high-cholesterol" id="gen-cholesterol">
+                            <label for="gen-cholesterol">High Cholesterol</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI option removed from modal -->
+
+                <button type="submit" class="btn btn-primary btn-block">Generate 7-Day Plan</button>
+            </form>
+        </div>
     </div>
 </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <script src="{{ url_for('static', filename='js/diet-data-constants.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/diet-integration.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/food-database.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/diet-generator.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/personalized-diet-system.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/workout-generator.js') }}"></script>
 <script>
-function switchDay(day) {
-    // Hide all sections
-    document.querySelectorAll('.plan-section').forEach(section => {
-        section.classList.remove('active');
-    });
-    document.querySelectorAll('.plan-tab').forEach(tab => {
-        tab.classList.remove('active');
-    });
+    // Server-provided defaults (from signup/profile)
+    const SERVER_BMI = {{ user.get_bmi() if user and user.get_bmi() else 'null' }};
+    const SERVER_WEIGHT = {{ user.weight if user and user.weight else 'null' }};
+    const SERVER_USER_ID = {{ user.id if user else 'null' }};
 
-    // Show selected section
-    document.getElementById('day-' + day).classList.add('active');
-    event.target.classList.add('active');
-}
+    // ========== STATE MANAGEMENT ==========
+    let currentPlan = null;
+    let currentDay = 'Monday';
+    let currentBMI = null;
+    let currentWeight = null;
+    // NOTE: Using personalized diet system with 10 unique variants
 
-function openGenerateModal() {
-    document.getElementById('generateModal').classList.add('active');
-}
-
-function closeGenerateModal() {
-    document.getElementById('generateModal').classList.remove('active');
-}
-
-document.getElementById('generateForm').addEventListener('submit', async function(e) {
-    e.preventDefault();
-    
-    const formData = {
-        dietary_preference: document.getElementById('dietary_preference').value
-    };
-    
-    try {
-        const response = await fetch('{{ url_for("api_generate_diet_plan") }}', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(formData)
-        });
-        
-        const data = await response.json();
-        
-        if (data.success) {
-            closeGenerateModal();
-            location.reload();
-        } else {
-            alert('Error generating plan');
+    // ========== INITIALIZATION ==========
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize user identification and variant selection
+        if (personalizedDietSystem) {
+            console.log('[init] PersonalizedDietSystem loaded. User ID:', personalizedDietSystem.userId, 'Variant:', personalizedDietSystem.getCurrentVariant());
         }
-    } catch (error) {
-        console.error('Error:', error);
-        alert('An error occurred.');
-    }
-});
+        
+        loadSavedPlan();
+        setupEventListeners();
+        attachBMICard();
+        
+        // If no plan was loaded, generate one immediately so the user always sees a diet
+        if (!currentPlan) {
+            console.log('[init] No saved plan found — generating personalized plan');
+            quickGenerate();
+        }
+        console.log('Diet Plan system initialized successfully');
+    });
 
-// Close modal when clicking outside
-document.getElementById('generateModal').addEventListener('click', function(e) {
-    if (e.target === this) {
-        closeGenerateModal();
+    // ========== DETERMINISTIC FOOD DB (FRONTEND ONLY) ==========
+    const FOOD_DB_VEG = [
+        { id: 'v_oat', meal: 'Oatmeal with berries', category: 'Veg', calories: 350, macros: {protein: 12, carbs: 55, fats: 8}, tags: ['fiber','low-sugar'] },
+        { id: 'v_smooth', meal: 'Smoothie bowl with granola', category: 'Veg', calories: 420, macros: {protein: 8, carbs: 60, fats: 12}, tags: ['fruit','breakfast'] },
+        { id: 'v_omelet', meal: 'Veggie omelet with toast', category: 'Veg', calories: 380, macros: {protein: 20, carbs: 30, fats: 14}, tags: ['protein'] },
+        { id: 'v_chickpea', meal: 'Chickpea salad bowl', category: 'Veg', calories: 480, macros: {protein: 18, carbs: 45, fats: 18}, tags: ['fiber','protein'] },
+        { id: 'v_quinoa', meal: 'Quinoa bowl with roasted vegetables', category: 'Veg', calories: 520, macros: {protein: 15, carbs: 60, fats: 14}, tags: ['gluten-free'] }
+    ];
+
+    const FOOD_DB_NONVEG = [
+        { id: 'n_chicken', meal: 'Grilled chicken with rice', category: 'NonVeg', calories: 600, macros: {protein: 45, carbs: 55, fats: 18}, tags: ['high-protein'] },
+        { id: 'n_salmon', meal: 'Salmon with sweet potato', category: 'NonVeg', calories: 550, macros: {protein: 38, carbs: 45, fats: 22}, tags: ['omega-3'] },
+        { id: 'n_turkey', meal: 'Turkey sandwich with veggies', category: 'NonVeg', calories: 500, macros: {protein: 30, carbs: 50, fats: 12}, tags: ['lunch'] },
+        { id: 'n_beef', meal: 'Lean beef with quinoa', category: 'NonVeg', calories: 620, macros: {protein: 42, carbs: 50, fats: 24}, tags: ['iron'] },
+        { id: 'n_shrimp', meal: 'Shrimp tacos', category: 'NonVeg', calories: 520, macros: {protein: 34, carbs: 48, fats: 14}, tags: ['seafood'] }
+    ];
+
+    function simpleHashToIndex(s, mod) {
+        let hash = 0;
+        if (!s) s = 'default';
+        for (let i = 0; i < s.length; i++) hash = (hash + s.charCodeAt(i)) % 100000;
+        return hash % mod;
     }
-});
+
+    function getBMICategory(bmi) {
+        if (!bmi || isNaN(bmi)) return 'NORMAL';
+        if (bmi < 18.5) return 'UNDERWEIGHT';
+        if (bmi < 25) return 'NORMAL';
+        if (bmi < 30) return 'OVERWEIGHT';
+        return 'OBESE';
+    }
+
+    function generateDeterministicSevenDayPlan(bmi, weight, goal, userId) {
+        // Baseline calories: simple estimate
+        let base = (weight && !isNaN(weight)) ? Math.round(weight * 25) : 2000;
+        // Adjust goal
+        if (goal === 'gain') base = Math.round(base * 1.15);
+        else if (goal === 'loss') base = Math.round(base * 0.85);
+
+        const cat = getBMICategory(bmi);
+        const days = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+        const plan = {};
+
+        for (let i = 0; i < days.length; i++) {
+            const day = days[i];
+            // Deterministic selection indices
+            const vIdx = (simpleHashToIndex(userId, FOOD_DB_VEG.length) + i) % FOOD_DB_VEG.length;
+            const nIdx = (simpleHashToIndex(userId + '_nv', FOOD_DB_NONVEG.length) + i) % FOOD_DB_NONVEG.length;
+
+            // Choose foods based on BMI category
+            let breakfast, lunch, snack, dinner;
+            if (cat === 'UNDERWEIGHT') {
+                // higher calorie non-veg emphasis
+                breakfast = Object.assign({}, FOOD_DB_NONVEG[nIdx]);
+                lunch = Object.assign({}, FOOD_DB_NONVEG[(nIdx+1)%FOOD_DB_NONVEG.length]);
+                snack = Object.assign({}, FOOD_DB_VEG[vIdx]);
+                dinner = Object.assign({}, FOOD_DB_NONVEG[(nIdx+2)%FOOD_DB_NONVEG.length]);
+            } else if (cat === 'NORMAL') {
+                breakfast = Object.assign({}, FOOD_DB_VEG[vIdx]);
+                lunch = Object.assign({}, FOOD_DB_NONVEG[nIdx]);
+                snack = Object.assign({}, FOOD_DB_VEG[(vIdx+1)%FOOD_DB_VEG.length]);
+                dinner = Object.assign({}, FOOD_DB_NONVEG[(nIdx+1)%FOOD_DB_NONVEG.length]);
+            } else if (cat === 'OVERWEIGHT') {
+                // lower calorie, veg emphasis
+                breakfast = Object.assign({}, FOOD_DB_VEG[vIdx]);
+                lunch = Object.assign({}, FOOD_DB_VEG[(vIdx+1)%FOOD_DB_VEG.length]);
+                snack = Object.assign({}, FOOD_DB_VEG[(vIdx+2)%FOOD_DB_VEG.length]);
+                dinner = Object.assign({}, FOOD_DB_NONVEG[nIdx]);
+            } else { // OBESE
+                breakfast = Object.assign({}, FOOD_DB_VEG[vIdx]);
+                lunch = Object.assign({}, FOOD_DB_VEG[(vIdx+1)%FOOD_DB_VEG.length]);
+                snack = Object.assign({}, FOOD_DB_VEG[(vIdx+2)%FOOD_DB_VEG.length]);
+                dinner = Object.assign({}, FOOD_DB_VEG[(vIdx+3)%FOOD_DB_VEG.length] || FOOD_DB_VEG[0]);
+            }
+
+            // Ensure macros/calories align with goal adjustments
+            const dayCalories = Math.round(base + (i % 2 === 0 ? 50 : -30));
+            const calorieTarget = dayCalories;
+
+            // Helper to normalize meal object
+            function normalizeMeal(obj, type) {
+                return {
+                    id: obj.id,
+                    meal: obj.meal,
+                    category: obj.category === 'Veg' ? 'Veg' : 'NonVeg',
+                    calories: obj.calories,
+                    macros: obj.macros || {protein: 0, carbs: 0, fats: 0},
+                    tags: obj.tags || [],
+                    recipe: 'Simple recipe: combine ingredients and serve.'
+                };
+            }
+
+            plan[day] = {
+                dailyCalories: dayCalories,
+                calorieTarget: calorieTarget,
+                calorieVariance: Math.round(dayCalories - base),
+                breakfast: normalizeMeal(breakfast, 'breakfast'),
+                lunch: normalizeMeal(lunch, 'lunch'),
+                snack: normalizeMeal(snack, 'snack'),
+                dinner: normalizeMeal(dinner, 'dinner')
+            };
+        }
+
+        return { daily_calories: base, plan };
+    }
+
+    let _listenersAttached = false;
+
+    function attachBMICard() {
+        const update = () => {
+            const val = parseFloat((typeof SERVER_BMI !== 'undefined' && SERVER_BMI) ? SERVER_BMI : 0);
+            if (!val || isNaN(val) || val <= 0) {
+                document.getElementById('bmiValue').textContent = '—';
+                document.getElementById('bmiCategory').textContent = '—';
+                document.getElementById('bmiCategory').style.background = 'transparent';
+                return;
+            }
+            const cat = getBMICategory(val);
+            document.getElementById('bmiValue').textContent = val.toFixed(1);
+            let label = '';
+            let color = '#10b981';
+            let valueColor = '#000';
+            let warning = '';
+            if (cat === 'UNDERWEIGHT') { label = 'Underweight'; color = '#ef4444'; valueColor = '#ef4444'; }
+            else if (cat === 'NORMAL') { label = 'Normal'; color = '#10b981'; valueColor = '#10b981'; }
+            else if (cat === 'OVERWEIGHT') { label = 'Overweight'; color = '#f59e0b'; valueColor = '#f59e0b'; }
+            else { label = 'Obese'; color = '#7f1d1d'; valueColor = '#ef4444'; warning = ' ⚠️'; }
+            document.getElementById('bmiCategory').textContent = label + warning;
+            document.getElementById('bmiCategory').style.background = color;
+            document.getElementById('bmiValue').style.color = valueColor;
+        };
+        // BMI comes from server/profile; no input listeners required
+        update();
+    }
+
+    function setupEventListeners() {
+        if (_listenersAttached) return;
+
+        // Close modal when clicking outside
+        document.getElementById('recipeModal').addEventListener('click', function(e) {
+            if (e.target === this) closeRecipeModal();
+        });
+        document.getElementById('generateModal').addEventListener('click', function(e) {
+            if (e.target === this) closeGenerateModal();
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeRecipeModal();
+                closeGenerateModal();
+            }
+        });
+
+        // Tab buttons
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const tab = this.dataset.tab;
+                switchTab(tab, this);
+            });
+        });
+
+        // Regenerate button
+        const regen = document.getElementById('regenerateBtn');
+        if (regen) regen.addEventListener('click', function() {
+            quickGenerate();
+        });
+
+        _listenersAttached = true;
+    }
+
+    // ========== PLAN GENERATION ==========
+
+    function quickGenerate() {
+        try {
+            console.log('[quickGenerate] Starting...');
+
+            // Determine BMI and weight from server/profile or localStorage; fall back to defaults
+            let bmi = (typeof SERVER_BMI !== 'undefined' && SERVER_BMI) ? parseFloat(SERVER_BMI) : null;
+            let weight = (typeof SERVER_WEIGHT !== 'undefined' && SERVER_WEIGHT) ? parseFloat(SERVER_WEIGHT) : null;
+            try {
+                if ((!bmi || isNaN(bmi)) || (!weight || isNaN(weight))) {
+                    const u = JSON.parse(localStorage.getItem('fitfuel_user') || '{}');
+                    if (u) {
+                        if (!weight && u.weight) weight = parseFloat(u.weight);
+                        if (!bmi && u.weight && u.height) bmi = parseFloat((u.weight / ((u.height/100)**2)).toFixed(1));
+                    }
+                }
+            } catch(e) { console.warn('quickGenerate: error reading local user', e); }
+
+            if (!bmi || isNaN(bmi)) bmi = 22;
+            if (!weight || isNaN(weight)) weight = 70;
+            console.log('[quickGenerate] Using BMI:', bmi, 'Weight:', weight);
+
+            const dietPref = document.getElementById('dietaryPreference')?.value || 'both';
+            const healthConditions = Array.from(document.querySelectorAll('#filterPanel input[type="checkbox"]:checked')).map(cb => cb.value);
+            const goal = document.getElementById('genGoal')?.value || 'maintain';
+
+            console.log('[quickGenerate] Params - Pref:', dietPref, 'Goal:', goal, 'Conditions:', healthConditions);
+
+            showLoading(true, 'Generating new plan...');
+
+            let userId = 'default';
+            try { const u = JSON.parse(localStorage.getItem('fitfuel_user') || '{}'); if (u && u.email) userId = u.email; } catch(e) {}
+
+            // Clear any previous internal histories (no-op for deterministic generator)
+            try { localStorage.removeItem('fitfuel_current_plan'); } catch (e) {}
+
+            // Synchronous diet generation - try DIET_DATA first, fall back to personalized system
+            try {
+                console.log('[quickGenerate] Attempting to generate diet from DIET_DATA...');
+                
+                // Check if DIET_DATA is available
+                if (typeof DIET_DATA !== 'undefined' && DIET_DATA && typeof generateDietPlanFromDietData === 'function') {
+                    console.log('[quickGenerate] Using DIET_DATA constants');
+                    const dietPlan = generateDietPlanFromDietData(bmi, userId);
+                    
+                    if (dietPlan && dietPlan.plan) {
+                        // Convert to expected format
+                        currentPlan = {
+                            plan: dietPlan.plan,
+                            bmiCategory: dietPlan.bmiCategory,
+                            bmiValue: bmi,
+                            userVariant: dietPlan.userVariant,
+                            userId: userId,
+                            generatedAt: dietPlan.generatedAt
+                        };
+                        console.log('[quickGenerate] Generated plan using DIET_DATA. Variant:', dietPlan.userVariant);
+                    } else {
+                        throw new Error('Failed to generate plan from DIET_DATA');
+                    }
+                } else if (personalizedDietSystem) {
+                    // Fallback to personalized system
+                    console.log('[quickGenerate] Generating diet plan with PersonalizedDietSystem (variant ' + (personalizedDietSystem.getCurrentVariant() + 1) + '/10)...');
+                    currentPlan = personalizedDietSystem.generatePersonalizedDiet(bmi, weight, dietPref, healthConditions);
+                    console.log('[quickGenerate] Generated personalized plan. Variant:', currentPlan.variant);
+                } else {
+                    // Final fallback
+                    console.warn('[quickGenerate] Neither DIET_DATA nor PersonalizedDietSystem available, using fallback');
+                    currentPlan = generateDeterministicSevenDayPlan(bmi, weight, 'maintain', 'default');
+                }
+                
+                savePlan(currentPlan);
+                
+                // Store BMI for future sessions
+                localStorage.setItem('fitfuel_user_bmi', bmi);
+                localStorage.setItem('fitfuel_user_weight', weight);
+
+                // Apply BMI color styling
+                applyBMIColorStyling(bmi);
+
+                // Generate workout synchronously if available
+                try {
+                    const level = document.getElementById('workoutLevel')?.value || 'beginner';
+                    const workoutPlan = window.workoutGenerator?.generateWeeklyWorkouts(level, bmi, 'maintain', 'default');
+                    if (workoutPlan) {
+                        localStorage.setItem('fitfuel_current_workout', JSON.stringify(workoutPlan));
+                        renderWorkoutPlan(workoutPlan);
+                    }
+                } catch (e) { console.error('Workout generation error:', e); }
+
+                // Clear old HTML to avoid leftover artifacts
+                const vegContainer = document.getElementById('tabVegContent');
+                const nonVegContainer = document.getElementById('tabNonVegContent');
+                if (vegContainer) vegContainer.innerHTML = '';
+                if (nonVegContainer) nonVegContainer.innerHTML = '';
+
+                renderPlan();
+                console.log('[quickGenerate] Plan rendered');
+                showLoading(false);
+                const variantNum = currentPlan.userVariant !== undefined ? (currentPlan.userVariant + 1) : currentPlan.variant !== undefined ? (currentPlan.variant + 1) : '?';
+                showNotification(`✓ Personalized diet generated! (Variant ${variantNum}/10)`, 'success');
+            } catch (err) {
+                console.error('[quickGenerate] Generation error:', err);
+                // Fail-safe fallback
+                try { currentPlan = generateDeterministicSevenDayPlan(22, 70, 'maintain', 'default'); savePlan(currentPlan); renderPlan(); } catch (e) { console.error('Fallback failed', e); }
+                showLoading(false);
+                showNotification('Error generating plan; showing fallback plan', 'error');
+            }
+        } catch (err) {
+            console.error('[quickGenerate] Outer error:', err);
+            showNotification('Error: ' + err.message, 'error');
+            showLoading(false);
+        }
+    }
+
+    /**
+     * Generate next diet variant for current user
+     */
+    function generateNextVariant() {
+        if (!currentBMI || !currentWeight) {
+            currentBMI = parseFloat(localStorage.getItem('fitfuel_user_bmi')) || parseFloat(SERVER_BMI) || 22;
+            currentWeight = parseFloat(localStorage.getItem('fitfuel_user_weight')) || parseFloat(SERVER_WEIGHT) || 70;
+        }
+
+        if (!personalizedDietSystem) {
+            showNotification('Personalized diet system not available', 'error');
+            return;
+        }
+
+        // Get next variant
+        const nextVariant = personalizedDietSystem.getNextVariant();
+        
+        // Regenerate plan with new variant
+        currentPlan = personalizedDietSystem.generatePersonalizedDiet(currentBMI, currentWeight, 'both', []);
+        savePlan(currentPlan);
+        
+        // Clear old HTML
+        const vegContainer = document.getElementById('tabVegContent');
+        const nonVegContainer = document.getElementById('tabNonVegContent');
+        if (vegContainer) vegContainer.innerHTML = '';
+        if (nonVegContainer) nonVegContainer.innerHTML = '';
+        
+        renderPlan();
+        applyBMIColorStyling(currentBMI);
+        
+        showNotification(`✓ Switched to Variant ${currentPlan.variant + 1}/10! Different foods loaded.`, 'success');
+    }
+
+    /**
+     * Apply BMI-based color styling to diet subtitle
+     */
+    function applyBMIColorStyling(bmi) {
+        if (!personalizedDietSystem) return;
+        
+        const bmiStyle = personalizedDietSystem.getBMIStyle(bmi);
+        const bmiDisplay = document.querySelector('.diet-subtitle');
+        const bmiCategory = document.getElementById('bmiCategory');
+        const bmiValue = document.getElementById('bmiValue');
+        
+        if (bmiDisplay) {
+            bmiDisplay.style.color = bmiStyle.color;
+            bmiDisplay.innerHTML = `${bmiStyle.icon} ${bmiStyle.label} | BMI: ${bmi.toFixed(1)}`;
+        }
+        
+        if (bmiCategory) {
+            bmiCategory.style.backgroundColor = bmiStyle.color;
+            bmiCategory.textContent = bmiStyle.label;
+        }
+        
+        if (bmiValue) {
+            bmiValue.style.color = bmiStyle.color;
+            bmiValue.textContent = bmi.toFixed(1);
+        }
+    }
+
+    function handleGeneratePlan(event) {
+        try {
+            event.preventDefault();
+            console.log('[handleGeneratePlan] Form submitted');
+
+            // Use server/profile values for BMI/weight; modal no longer asks for these
+            let bmi = (typeof SERVER_BMI !== 'undefined' && SERVER_BMI) ? parseFloat(SERVER_BMI) : null;
+            let weight = (typeof SERVER_WEIGHT !== 'undefined' && SERVER_WEIGHT) ? parseFloat(SERVER_WEIGHT) : null;
+            try {
+                if ((!bmi || isNaN(bmi)) || (!weight || isNaN(weight))) {
+                    const u = JSON.parse(localStorage.getItem('fitfuel_user') || '{}');
+                    if (u) {
+                        if (!weight && u.weight) weight = parseFloat(u.weight);
+                        if (!bmi && u.weight && u.height) bmi = parseFloat((u.weight / ((u.height/100)**2)).toFixed(1));
+                    }
+                }
+            } catch(e) { console.warn('handleGeneratePlan: error reading local user', e); }
+
+            if (!bmi || isNaN(bmi)) bmi = 22;
+            if (!weight || isNaN(weight)) weight = 70;
+
+            const dietPref = document.getElementById('genDietPref').value;
+            console.log('[handleGeneratePlan] Using BMI:', bmi, 'Weight:', weight, 'Pref:', dietPref);
+
+            const healthConditions = Array.from(
+                document.querySelectorAll('#generateModal input[type="checkbox"]:checked')
+            ).map(cb => cb.value);
+
+            const goal = document.getElementById('genGoal').value;
+
+            showLoading(true, 'Generating personalized diet & workout plans...');
+
+            let userId = 'default';
+            try { const u = JSON.parse(localStorage.getItem('fitfuel_user') || '{}'); if (u && u.email) userId = u.email; } catch(e) {}
+
+            try { localStorage.removeItem('fitfuel_current_plan'); } catch (e) {}
+
+            // Synchronous deterministic generation
+            try {
+                console.log('[handleGeneratePlan] Generating deterministic plan...');
+                currentPlan = generateDeterministicSevenDayPlan(bmi, weight, goal, userId);
+                if (!currentPlan || !currentPlan.plan) currentPlan = generateDeterministicSevenDayPlan(22, 70, 'maintain', 'default');
+                savePlan(currentPlan);
+
+                try {
+                    const level = document.getElementById('workoutLevel').value || 'beginner';
+                    const workoutPlan = window.workoutGenerator?.generateWeeklyWorkouts(level, bmi, goal, userId);
+                    if (workoutPlan) {
+                        localStorage.setItem('fitfuel_current_workout', JSON.stringify(workoutPlan));
+                        renderWorkoutPlan(workoutPlan);
+                    }
+                } catch (e) { console.error('[handleGeneratePlan] Workout error:', e); }
+
+                closeGenerateModal();
+                renderPlan();
+                showLoading(false);
+                showNotification('✓ Your personalized diet & workout plans are ready!', 'success');
+                console.log('[handleGeneratePlan] Complete');
+            } catch (err) {
+                console.error('[handleGeneratePlan] Error:', err);
+                showLoading(false);
+                showNotification('Error: ' + err.message, 'error');
+            }
+        } catch (err) {
+            console.error('[handleGeneratePlan] Outer error:', err);
+            showNotification('Error: ' + err.message, 'error');
+        }
+    }
+
+    // ========== PLAN RENDERING ==========
+    function renderPlan() {
+        if (!currentPlan) {
+            document.getElementById('noPlanState').style.display = 'block';
+            document.getElementById('tabVegContent').innerHTML = '';
+            document.getElementById('tabNonVegContent').innerHTML = '';
+            return;
+        }
+
+        document.getElementById('noPlanState').style.display = 'none';
+        const days = Object.keys(currentPlan.plan);
+
+        // Build Veg and Non-Veg HTML separately so tabs can show only relevant content
+        let vegHtml = '';
+        let nonVegHtml = '';
+
+        // Day tabs (shared layout for both views)
+        // Only allow selecting the current weekday; others are disabled
+        function getTodayName() {
+            const names = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+            return names[new Date().getDay()];
+        }
+        const todayName = getTodayName();
+        const tabsHtml = '<div class="day-tabs-container">' + days.map((day, index) => {
+            const isToday = day === todayName;
+            const cls = isToday ? 'day-tab active' : 'day-tab disabled';
+            const disabledAttr = isToday ? '' : 'disabled';
+            return `<button class="${cls}" ${disabledAttr} onclick="switchDay(this, '${day}')">${day}</button>`;
+        }).join('') + '</div>';
+
+        vegHtml += tabsHtml + '<div id="vegDaySections">';
+        nonVegHtml += tabsHtml + '<div id="nonVegDaySections">';
+
+        days.forEach((day, index) => {
+            const dayPlan = currentPlan.plan[day];
+            const dailyCalories = dayPlan.dailyCalories;
+            const calorieTarget = dayPlan.calorieTarget;
+            const calorieVariance = dayPlan.calorieVariance;
+
+            const infoBarHtml = `<div class="day-info-bar">
+                    <div class="info-stat"><div class="info-stat-label">Daily Calories</div><div class="info-stat-value">${dailyCalories}</div></div>
+                    <div class="info-stat"><div class="info-stat-label">Target</div><div class="info-stat-value">${calorieTarget}</div></div>
+                    <div class="info-stat"><div class="info-stat-label">Variance</div><div class="info-stat-value" style="color:${calorieVariance>=0? '#10b981':'#ef4444'};">${calorieVariance>=0?'+':''}${calorieVariance}</div></div>
+                </div>`;
+
+            // Collect veg and non-veg cards per day
+            const mealTypes = ['breakfast', 'lunch', 'snack', 'dinner'];
+            let vegCol = '';
+            let nonVegCol = '';
+            mealTypes.forEach(mealType => {
+                const meal = dayPlan[mealType];
+                if (meal && meal.id) {
+                    if (meal.category === 'Veg') vegCol += renderMealCard(meal, mealType);
+                    else nonVegCol += renderMealCard(meal, mealType);
+                }
+            });
+
+            vegHtml += `<div class="day-plan-section ${index === 0 ? 'active' : ''}" data-day="${day}">${infoBarHtml}<div class="meals-grid">${vegCol || '<div style="opacity:0.7; padding:1rem;">No vegetarian meals for this day</div>'}</div></div>`;
+            nonVegHtml += `<div class="day-plan-section ${index === 0 ? 'active' : ''}" data-day="${day}">${infoBarHtml}<div class="meals-grid">${nonVegCol || '<div style="opacity:0.7; padding:1rem;">No non-vegetarian meals for this day</div>'}</div></div>`;
+        });
+
+        vegHtml += '</div>'; nonVegHtml += '</div>';
+
+        const vegContainer = document.getElementById('tabVegContent');
+        const nonVegContainer = document.getElementById('tabNonVegContent');
+        if (vegContainer) { vegContainer.innerHTML = vegHtml; vegContainer.classList.add('fade-update'); }
+        if (nonVegContainer) { nonVegContainer.innerHTML = nonVegHtml; nonVegContainer.classList.add('fade-update'); }
+
+        // Ensure workout area shows current workout plan if available
+        try {
+            const storedWorkout = localStorage.getItem('fitfuel_current_workout');
+            if (storedWorkout) {
+                const wp = JSON.parse(storedWorkout);
+                renderWorkoutPlan(wp);
+            }
+        } catch (e) {}
+    }
+
+    // ========== WORKOUT SECTION ==========
+    function openWorkoutGenerator() {
+        const workoutArea = document.getElementById('workoutArea');
+        if (!workoutArea) return;
+        workoutArea.style.display = 'block';
+        workoutArea.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function handleGenerateWorkouts() {
+        const level = document.getElementById('workoutLevel').value;
+        let bmi = (typeof SERVER_BMI !== 'undefined' && SERVER_BMI) ? parseFloat(SERVER_BMI) : null;
+        try { const u = JSON.parse(localStorage.getItem('fitfuel_user')||'{}'); if ((!bmi || isNaN(bmi)) && u && u.weight && u.height) bmi = parseFloat((u.weight/((u.height/100)**2)).toFixed(1)); } catch(e) {}
+        if (!bmi || isNaN(bmi)) bmi = 22;
+        const goal = document.getElementById('genGoal') ? document.getElementById('genGoal').value : 'maintain';
+        const plan = workoutGenerator.generateWeeklyWorkouts(level, bmi, goal);
+        renderWorkoutPlan(plan);
+        showNotification('✓ Workout plan generated!', 'success');
+    }
+
+    function renderWorkoutPlan(plan) {
+        const container = document.getElementById('workoutArea');
+        if (!container) return;
+        let html = `<div style="margin-top:1rem;"><h3>Weekly Workout Plan — ${plan.level.charAt(0).toUpperCase() + plan.level.slice(1)}</h3>`;
+        for (let day of Object.keys(plan.plan)) {
+            html += `<div style="margin-top:0.8rem; padding:0.8rem; background:var(--white); border-radius:8px; box-shadow:var(--shadow);">
+                        <strong>${day}</strong>
+                        <ul style="margin:0.5rem 0 0 1.2rem;">
+                    `;
+            plan.plan[day].forEach(ex => {
+                html += `<li style="margin-bottom:0.4rem;"><strong>${ex.name}</strong> — ${ex.sets} x ${ex.reps}<div style="font-size:0.9rem; color:var(--light-text);">${ex.desc}</div></li>`;
+            });
+            html += `</ul></div>`;
+        }
+        html += `</div>`;
+        container.innerHTML = html;
+    }
+
+    // Tab switching for Veg / Non-Veg / Workout
+    function switchTab(tab, btn) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+
+        // hide all tab contents
+        document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
+
+        if (tab === 'veg') {
+            const v = document.getElementById('tabVegContent'); if (v) v.style.display = 'block';
+        } else if (tab === 'nonveg') {
+            const n = document.getElementById('tabNonVegContent'); if (n) n.style.display = 'block';
+        } else if (tab === 'workout') {
+            const w = document.getElementById('tabWorkoutContent'); if (w) w.style.display = 'block';
+            const wa = document.getElementById('workoutArea'); if (wa) wa.style.display = 'block';
+        }
+        document.getElementById('dietPlanContent').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function renderMealCard(meal, mealType) {
+        const mealTypeCapitalized = mealType.charAt(0).toUpperCase() + mealType.slice(1);
+        const mealEmojis = {
+            breakfast: '🌅',
+            lunch: '🍲',
+            snack: '🍎',
+            dinner: '🍽️'
+        };
+        const emoji = mealEmojis[mealType] || '🍽️';
+        const isVeg = meal.category === 'Veg';
+        const categoryEmoji = isVeg ? '🟢' : '🔴';
+
+        return `
+            <div class="food-card-modern section-appear">
+                <div class="food-card-header">
+                    <div style="display: flex; gap: 12px; align-items: center; flex: 1;">
+                        <span class="food-emoji">${emoji}</span>
+                        <div>
+                            <div style="font-size: 0.85rem; color: #6b7280; text-transform: uppercase; font-weight: 600;">
+                                ${mealTypeCapitalized}
+                            </div>
+                            <div class="food-name">${meal.name || meal.meal}</div>
+                        </div>
+                    </div>
+                    <span class="badge-modern ${isVeg ? 'badge-success' : 'badge-warning'}" style="flex-shrink: 0;">
+                        ${categoryEmoji} ${meal.category}
+                    </span>
+                </div>
+                <div class="food-card-body">
+                    <div class="food-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">${meal.macros?.protein || 0}</div>
+                            <div class="stat-label">Protein</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">${meal.macros?.carbs || 0}</div>
+                            <div class="stat-label">Carbs</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">${meal.macros?.fats || 0}</div>
+                            <div class="stat-label">Fats</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">🔥</div>
+                            <div class="stat-label">${meal.calories} cal</div>
+                        </div>
+                    </div>
+                    <button class="recipe-toggle-btn" style="margin-top: 12px;">👇 View Recipe</button>
+                    <div class="recipe-content">
+                        ${meal.ingredients && meal.ingredients.length ? `
+                            <h4>📋 Ingredients</h4>
+                            ${meal.ingredients.map(ing => `<div class="recipe-step">${ing}</div>`).join('')}
+                        ` : ''}
+                        ${meal.recipe && Array.isArray(meal.recipe) ? `
+                            <h4 style="margin-top: 16px;">👨‍🍳 Instructions</h4>
+                            ${meal.recipe.map(step => `<div class="recipe-step">${step}</div>`).join('')}
+                        ` : ''}
+                        ${meal.healthTags && meal.healthTags.length ? `
+                            <div style="margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px;">
+                                ${meal.healthTags.map(tag => `<span class="badge-modern badge-info" style="font-size: 0.8rem;">🏷️ ${tag.replace(/-/g, ' ')}</span>`).join('')}
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    
+
+    // ========== DAY SWITCHING ==========
+    function switchDay(button, day) {
+        try {
+            if (!button || button.disabled || button.classList.contains('disabled')) return;
+            currentDay = day;
+
+            // Limit tab switching scope to the parent tab content (veg/nonveg)
+            const parentTab = button ? button.closest('.tab-content') : null;
+
+            // Deactivate all tabs within that scope
+            const tabScope = parentTab || document;
+            tabScope.querySelectorAll('.day-tab').forEach(tab => tab.classList.remove('active'));
+            if (button) button.classList.add('active');
+
+            // Hide day sections only inside the same scope
+            tabScope.querySelectorAll('.day-plan-section').forEach(section => section.classList.remove('active'));
+            const target = tabScope.querySelector(`[data-day="${day}"]`);
+            if (target) target.classList.add('active');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        } catch (e) { console.error('switchDay error', e); }
+    }
+
+    // ========== RECIPE MODAL ==========
+    function openRecipeModal(foodId) {
+        if (!currentPlan || !currentPlan.plan) return;
+        // Find meal in currentPlan by id
+        let food = null;
+        for (const d of Object.keys(currentPlan.plan)) {
+            const day = currentPlan.plan[d];
+            const mealTypes = ['breakfast','lunch','snack','dinner'];
+            for (const mt of mealTypes) {
+                const m = day[mt];
+                if (m && m.id === foodId) { food = Object.assign({}, m); break; }
+            }
+            if (food) break;
+        }
+        if (!food) return;
+        
+        // Provide safe defaults for missing fields expected by modal
+        const foodName = food.name || food.meal || 'Food Item';
+        const prepTime = food.prepTime || '15 min';
+        const ingredients = food.ingredients || [];
+        const recipeSteps = food.recipe || [];
+        const macros = food.macros || { protein: 0, carbs: 0, fats: 0 };
+        const calories = food.calories || 0;
+        const healthTags = food.healthTags || food.tags || [];
+
+        let html = `
+            <div class="prep-time">
+                <div class="prep-time-icon">⏱️</div>
+                <div class="prep-time-text">Prep Time: ${prepTime}</div>
+            </div>
+
+            <div class="recipe-section">
+                <h3>📋 Ingredients</h3>
+                <ul class="ingredients-list">
+                    ${ingredients.map(ing => `<li>${ing}</li>`).join('')}
+                </ul>
+            </div>
+
+            <div class="recipe-section">
+                <h3>👨‍🍳 Cooking Instructions</h3>
+                <ol class="recipe-steps">
+                    ${recipeSteps.map(step => `<li>${step}</li>`).join('')}
+                </ol>
+            </div>
+
+            <div class="recipe-section">
+                <h3>📊 Nutritional Information</h3>
+                <div class="nutrition-grid">
+                    <div class="nutrition-card">
+                        <div class="nutrition-label">Calories</div>
+                        <div class="nutrition-value">${calories}<div class="nutrition-unit">kcal</div></div>
+                    </div>
+                    <div class="nutrition-card">
+                        <div class="nutrition-label">Protein</div>
+                        <div class="nutrition-value">${macros.protein}<div class="nutrition-unit">g</div></div>
+                    </div>
+                    <div class="nutrition-card">
+                        <div class="nutrition-label">Carbs</div>
+                        <div class="nutrition-value">${macros.carbs}<div class="nutrition-unit">g</div></div>
+                    </div>
+                    <div class="nutrition-card">
+                        <div class="nutrition-label">Fats</div>
+                        <div class="nutrition-value">${macros.fats}<div class="nutrition-unit">g</div></div>
+                    </div>
+                </div>
+            </div>
+
+            ${healthTags && healthTags.length > 0 ? `
+            <div class="recipe-section">
+                <h3>🏷️ Health Tags</h3>
+                <div class="health-tags">
+                    ${healthTags.map(tag => `<span class="health-tag">${tag.replace(/-/g, ' ')}</span>`).join('')}
+                </div>
+            </div>
+            ` : ''}
+        `;
+
+        document.getElementById('recipeTitle').textContent = foodName;
+        document.getElementById('recipeModalBody').innerHTML = html;
+        document.getElementById('recipeModal').classList.add('active');
+    }
+
+    function closeRecipeModal() {
+        document.getElementById('recipeModal').classList.remove('active');
+    }
+
+    // ========== GENERATE MODAL ==========
+    function openGenerateModal() {
+        document.getElementById('generateModal').classList.add('active');
+    }
+
+    function closeGenerateModal() {
+        document.getElementById('generateModal').classList.remove('active');
+    }
+
+    // ========== FILTERING ==========
+    function applyFilters() {
+        if (!currentPlan) return;
+
+        // BMI/weight come from profile/signup; use server or localStorage as fallback
+        let bmi = (typeof SERVER_BMI !== 'undefined' && SERVER_BMI) ? parseFloat(SERVER_BMI) : null;
+        let weight = (typeof SERVER_WEIGHT !== 'undefined' && SERVER_WEIGHT) ? parseFloat(SERVER_WEIGHT) : null;
+        try {
+            const u = JSON.parse(localStorage.getItem('fitfuel_user') || '{}');
+            if ((!bmi || isNaN(bmi)) && u && u.weight && u.height) bmi = parseFloat((u.weight/((u.height/100)**2)).toFixed(1));
+            if ((!weight || isNaN(weight)) && u && u.weight) weight = parseFloat(u.weight);
+        } catch(e) { }
+        if (!bmi || isNaN(bmi)) bmi = 22;
+        if (!weight || isNaN(weight)) weight = 70;
+        const dietPref = document.getElementById('dietaryPreference').value;
+
+        const healthConditions = Array.from(
+            document.querySelectorAll('#filterPanel input[type="checkbox"]:checked')
+        ).map(cb => cb.value);
+
+        const goal = document.getElementById('genGoal') ? document.getElementById('genGoal').value : 'maintain';
+
+        // Determine user id
+        let userId = 'default';
+        try { const u = JSON.parse(localStorage.getItem('fitfuel_user') || '{}'); if (u && u.email) userId = u.email; } catch(e) {}
+
+        // Regenerate deterministically with new filters (frontend-only)
+        try { localStorage.removeItem('fitfuel_current_plan'); } catch (e) {}
+        try {
+            currentPlan = generateDeterministicSevenDayPlan(bmi, weight, goal, userId);
+            if (!currentPlan || !currentPlan.plan) currentPlan = generateDeterministicSevenDayPlan(22, 70, 'maintain', 'default');
+            savePlan(currentPlan);
+            renderPlan();
+            showNotification('✓ Plan updated with new filters', 'success');
+        } catch (e) {
+            console.error('Error regenerating plan with filters:', e);
+            currentPlan = generateDeterministicSevenDayPlan(22, 70, 'maintain', 'default');
+            savePlan(currentPlan);
+            renderPlan();
+            showNotification('Plan regenerated with fallback', 'error');
+        }
+    }
+
+    // ========== PERSISTENCE ==========
+    function savePlan(plan) {
+        localStorage.setItem('fitfuel_current_plan', JSON.stringify(plan));
+    }
+
+    function loadSavedPlan() {
+        const saved = localStorage.getItem('fitfuel_current_plan');
+        if (saved) {
+            try {
+                currentPlan = JSON.parse(saved);
+                renderPlan();
+            } catch (e) {
+                console.error('Error loading saved plan:', e);
+            }
+        }
+    }
+
+    // ========== NOTIFICATIONS ==========
+    function showNotification(message, type = 'success') {
+        const notification = document.createElement('div');
+        notification.className = `alert alert-${type} slide-in-right`;
+        notification.textContent = message;
+        // ensure text is dark/black regardless of alert type
+        notification.style.setProperty('color', '#000', 'important');
+        notification.style.position = 'fixed';
+        notification.style.top = '20px';
+        notification.style.right = '20px';
+        notification.style.zIndex = '9999';
+        notification.style.maxWidth = '400px';
+        notification.style.minWidth = '300px';
+        notification.style.animation = 'slideInRight 0.4s ease-out';
+        
+        document.body.appendChild(notification);
+        
+        setTimeout(() => {
+            notification.style.animation = 'slideInRight 0.4s ease-out reverse forwards';
+            setTimeout(() => notification.remove(), 400);
+        }, 4000);
+    }
 </script>
+
+    <!-- Loading overlay -->
+    <div id="loadingOverlay" style="display:none; position:fixed; inset:0; background:rgba(255,255,255,0.7); z-index:9999; align-items:center; justify-content:center;">
+        <div style="text-align:center; padding:1rem 2rem; background:var(--white); border-radius:12px; box-shadow:var(--shadow);">
+            <div class="loader" style="width:48px; height:48px; margin:0 auto 8px; border-radius:50%; border:6px solid #f3f3f3; border-top:6px solid var(--primary-color); animation:spin 1s linear infinite;"></div>
+            <div id="loadingText" style="font-weight:700; color:var(--text-dark);">Working…</div>
+        </div>
+    </div>
+
+    <style>
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .fade-update { animation: fadeInUp 0.45s ease both; }
+    </style>
+
+    <script>
+    function showLoading(show, text) {
+        const o = document.getElementById('loadingOverlay');
+        const t = document.getElementById('loadingText');
+        if (!o) return;
+        if (text && t) t.textContent = text;
+        o.style.display = show ? 'flex' : 'none';
+    }
+    </script>
+
 {% endblock %}

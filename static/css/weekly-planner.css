@@ -1,0 +1,224 @@
+/* ========================================
+   FITFUEL WEEKLY PLANNER CSS
+   Lock past/future days, responsive grid layout
+   ======================================== */
+
+.weekly-planner {
+    animation: slideInScale 0.5s ease-out;
+}
+
+.planner-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.planner-header h2 {
+    color: #10b981;
+    font-size: 1.6rem;
+    margin: 0;
+}
+
+.days-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+}
+
+.day-card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    border: 2px solid #e5e7eb;
+    transition: all 0.3s cubic-bezier(0.23, 1, 0.320, 1);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+}
+
+.day-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: #d0d0d0;
+    transition: background 0.3s ease;
+}
+
+.day-card:hover:not([data-disabled="true"]) {
+    transform: translateY(-8px);
+    border-color: #10b981;
+    box-shadow: var(--shadow-elevation-4);
+}
+
+/* TODAY'S DAY */
+.day-card.day-today {
+    border-color: #10b981;
+    background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+    box-shadow: 0 8px 20px rgba(16, 185, 129, 0.2);
+}
+
+.day-card.day-today::before {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+}
+
+/* PAST DAYS */
+.day-card.day-past {
+    opacity: 0.7;
+    border-color: #bfdbfe;
+    background: #f0f9ff;
+}
+
+.day-card.day-past::before {
+    background: #3b82f6;
+}
+
+/* FUTURE DAYS */
+.day-card.day-future {
+    opacity: 0.6;
+    border-color: #fecaca;
+    background: #fef2f2;
+    cursor: not-allowed;
+}
+
+.day-card.day-future::before {
+    background: #ef4444;
+}
+
+.day-card[data-disabled="true"] {
+    pointer-events: none;
+}
+
+.day-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    margin-bottom: 16px;
+    gap: 10px;
+}
+
+.day-header h3 {
+    font-size: 1.2rem;
+    color: #10b981;
+    margin: 0;
+}
+
+.day-status-badge {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.day-past .day-status-badge {
+    background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+}
+
+.day-future .day-status-badge {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+}
+
+.day-content {
+    margin-bottom: 16px;
+    flex: 1;
+}
+
+.day-plan {
+    padding: 12px;
+    background: rgba(16, 185, 129, 0.05);
+    border-radius: 8px;
+    margin-bottom: 10px;
+    border-left: 3px solid #10b981;
+}
+
+.day-plan:last-child {
+    margin-bottom: 0;
+}
+
+.plan-label {
+    font-size: 0.85rem;
+    color: #666;
+    font-weight: 600;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+}
+
+.plan-value {
+    font-size: 0.95rem;
+    color: #10b981;
+    font-weight: 600;
+}
+
+.day-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.btn-small {
+    flex: 1;
+    padding: 8px 12px;
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-small:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+
+.day-locked {
+    text-align: center;
+    padding: 12px;
+    background: rgba(239, 68, 68, 0.1);
+    border-radius: 6px;
+    color: #dc2626;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+/* ========== RESPONSIVE DESIGN ========== */
+@media (max-width: 768px) {
+    .days-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .planner-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .planner-header h2 {
+        text-align: center;
+    }
+
+    .planner-header button {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .days-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .day-header {
+        flex-direction: column;
+    }
+}
